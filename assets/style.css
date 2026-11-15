@@ -377,3 +377,104 @@ details > div { padding: 0 16px 12px; }
   .site-head .logo-img { height: 24px; margin-right: 4px; }
   .site-head .btn-ghost { font-size: 12px; padding: 4px 8px; }
 }
+
+/* =========================================================
+   ホーム（3つのメニュー）とトラブルのページ（2026-11-15）
+   ========================================================= */
+.crumb { font-size: 14px; color: var(--sub); margin: 0 0 6px; }
+.crumb a { color: var(--brand); }
+
+/* ホームの大きなメニュー */
+.menu-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0 28px; }
+.menu-big a {
+  display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--text);
+  background: var(--card); border: 1px solid var(--line); border-top: 8px solid var(--band, var(--c-green));
+  border-radius: var(--radius); padding: 22px 20px; box-shadow: var(--shadow); transition: transform .15s, border-color .15s;
+}
+.menu-big a:hover { transform: translateY(-2px); border-color: var(--brand); border-top-color: var(--band, var(--c-green)); }
+.menu-big .m-ic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; font-size: 36px; line-height: 1;
+  background: color-mix(in srgb, var(--band, var(--c-green)) 18%, var(--card)); }
+.menu-big h2 { font-size: 23px; margin: 6px 0 0; line-height: 1.35; }
+.menu-big p { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.6; }
+.menu-big .go { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--brand); }
+.menu-big .m-manual { --band: var(--c-green); }
+.menu-big .m-pc { --band: var(--c-sky); }
+.menu-big .m-phone { --band: var(--c-orange); }
+@media (prefers-reduced-motion: reduce) { .menu-big a, .menu-big a:hover { transition: none; transform: none; } }
+
+/* 症状を選ぶボタン */
+.tr-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 16px 0 28px; }
+.tr-menu a {
+  display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text);
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow);
+  font-weight: 700; font-size: 18px; line-height: 1.4; min-height: 64px;
+}
+.tr-menu a:hover { border-color: var(--brand); }
+.tr-menu .t-ic { flex: none; font-size: 30px; line-height: 1; }
+.tr-menu a.urgent { border: 2px solid var(--accent); background: var(--warn-soft); }
+.tr-menu a.urgent small { display: block; color: var(--warn); font-size: 13px; }
+.tr-menu small { display: block; font-weight: 400; color: var(--sub); font-size: 13px; }
+
+/* 確認の流れ */
+.tr-flow { margin: 16px 0; }
+.tr-step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 18px 14px; margin: 14px 0; }
+.tr-step > h2 { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 1.4; margin: 0 0 8px; }
+.tr-step > h2 .num { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: #fff; font-size: 18px; }
+.tr-step ol, .tr-step ul { margin: 6px 0; padding-left: 1.4em; }
+.tr-step li { margin: 4px 0; }
+.tr-step p { margin: 6px 0; }
+.tr-ans { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.tr-ans button, .btn-big {
+  font: inherit; font-weight: 700; font-size: 17px; min-height: 52px; padding: 10px 18px; border-radius: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; text-align: center; line-height: 1.35;
+}
+.tr-ans [data-ans="ok"] { background: var(--brand); color: #fff; border: 2px solid var(--brand); }
+.tr-ans [data-ans="ng"] { background: var(--card); color: var(--text); border: 2px solid var(--accent); }
+.tr-ans [data-go="contact"] { background: var(--warn-soft); color: var(--warn); border: 2px solid var(--accent); }
+.tr-ans button { flex: 1 1 200px; }
+.tr-answered { opacity: .72; }
+.tr-answered .tr-ans { border-top-style: solid; }
+.tr-result { font-weight: 700; color: var(--sub); }
+.tr-show { animation: trIn .25s ease-out; }
+@keyframes trIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tr-show { animation: none; } }
+.tr-js .tr-flow .tr-step[hidden], #tr-done[hidden], #tr-contact[hidden] { display: none; }
+/* JavaScript が動かないときは「解決した／次へ」ボタンを隠し、全部の確認を見せる */
+html:not(.tr-js) .tr-ans { display: none; }
+
+/* 連絡先 */
+.tr-contact { background: var(--card); border: 3px solid var(--accent); border-radius: var(--radius); padding: 18px; margin: 18px 0; }
+.tr-contact > h2 { font-size: 22px; margin: 0 0 6px; color: var(--warn); }
+.contact-box { margin: 10px 0; }
+.contact-ttl { font-weight: 700; font-size: 19px; margin: 0 0 10px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.contact-col { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; }
+.contact-sub { margin: 0 0 8px; font-weight: 700; color: var(--sub); font-size: 14px; }
+.contact-note { margin: 8px 0 0; font-size: 13px; color: var(--sub); line-height: 1.6; text-align: left; }
+.btn-big { width: 100%; }
+.btn-tel { background: var(--brand); color: #fff; border: 0; }
+.btn-line { background: #06c755; color: #fff; border: 0; }
+.line-qr { display: block; width: 150px; height: 150px; margin: 12px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+.tr-send { margin: 14px 0 0; }
+.tr-send label { display: block; font-weight: 700; font-size: 15px; margin: 8px 0 4px; }
+.tr-send input, .tr-send textarea {
+  width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text);
+}
+.tr-send textarea { min-height: 150px; line-height: 1.6; }
+.tr-send .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 12px; }
+.btn-copy { background: var(--accent); color: #fff; border: 0; margin-top: 10px; }
+.btn-plain { background: var(--card); color: var(--text); border: 1px solid var(--line); font-weight: 400; font-size: 15px; min-height: 44px; }
+@media print {
+  .tr-ans, .tr-send, .btn-big, .btn-plain { display: none !important; }
+  .tr-step[hidden], #tr-contact[hidden] { display: block !important; }
+}
+
+/* ---------- 狭い画面：ヘッダーのボタンは折り返す・カードは画面幅まで縮める（2026-11-15） ---------- */
+.cards { grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }
+.menu-big { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.tr-menu { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
+.contact-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+@media (max-width: 380px) {
+  .site-head .wrap { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+  .site-head .spacer { display: none; }
+}

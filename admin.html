@@ -69,7 +69,7 @@ legend { font-size: 14px; font-weight: 700; color: var(--sub); padding: 0; margi
 <header>
   <div class="wrap">
     <h1 style="display:flex;align-items:center;gap:8px"><img src="assets/kt-logo.svg" alt="KTグループ" style="height:30px;width:auto">マニュアルの分類（総務部）</h1>
-    <a href="index.html">← マニュアル一覧へ</a>
+    <a href="manuals.html">← マニュアル一覧へ</a>
   </div>
 </header>
 
@@ -145,7 +145,7 @@ legend { font-size: 14px; font-weight: 700; color: var(--sub); padding: 0; margi
 
   /* トップページのカードから、マニュアルの一覧を読み取る（新しく足したものも自動で出る） */
   function loadManuals() {
-    return fetch("index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+    return fetch("manuals.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, "text/html");
       manuals = [];
       doc.querySelectorAll(".cards a.card").forEach(function (a) {

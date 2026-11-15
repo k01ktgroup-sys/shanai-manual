@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>電話がかけられない・声が聞こえない｜スマホのトラブル</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-area="スマホ" data-topic="電話がかけられない・声が聞こえない">
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../../index.html"><img class="logo-img" src="../../assets/kt-logo.svg" alt="KTグループ">社内<span>マニュアル</span></a>
+    <span class="spacer"></span>
+    <a class="btn-ghost no-print" href="../../index.html">🏠 ホーム</a>
+    <a class="btn-ghost no-print" href="index.html">📋 症状の一覧</a>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- このページは _tools/make_trouble.py で作っています（直すときはスクリプトを直して作り直す） -->
+  <div class="hero">
+    <p class="crumb"><a href="../../index.html">🏠 ホーム</a> › <a href="index.html">📱 スマホのトラブル</a></p>
+    <h1>📞 電話がかけられない・声が聞こえない</h1>
+    <p>上から順番に確認します。1つやってみたら「解決した」か「解決しない（次へ）」を押してください。</p>
+  </div>
+  <div class="tr-flow">
+    <section class="tr-step" id="step1">
+      <h2><span class="num">1</span>アンテナのマークを見る</h2>
+      <p>画面右上の <b>アンテナのマーク</b>（棒が何本か）を見ます。「圏外」や ✕ のときは、窓の近くや外など、場所を変えてかけ直します。</p>
+      <div class="tr-ans"><button type="button" data-ans="ok">✅ 解決した</button><button type="button" data-ans="ng">➡ 解決しない（次へ）</button></div>
+    </section>
+    <section class="tr-step" id="step2">
+      <h2><span class="num">2</span>機内モードがオフか見る</h2>
+      <ol><li>画面の <b>いちばん上から下へ</b> 指でなぞります。</li><li><b>飛行機のマーク</b>（<span class="k">機内モード</span>）に色がついていたら、タップしてオフにします。</li></ol>
+      <div class="tr-ans"><button type="button" data-ans="ok">✅ 解決した</button><button type="button" data-ans="ng">➡ 解決しない（次へ）</button></div>
+    </section>
+    <section class="tr-step" id="step3">
+      <h2><span class="num">3</span>音量を上げる・スピーカーを見る</h2>
+      <ul><li>電話をしている最中に、右側の <b>音量の上ボタン</b> を何回か押します。</li><li>通話の画面で <span class="k">Bluetooth</span> に色がついていたら、ワイヤレスイヤホンに音が行っています。タップして切り替えます。</li><li>耳を当てる所（スピーカーの穴）が、ケースや保護フィルムでふさがっていないか見ます。</li></ul>
+      <div class="tr-ans"><button type="button" data-ans="ok">✅ 解決した</button><button type="button" data-ans="ng">➡ 解決しない（次へ）</button></div>
+    </section>
+    <section class="tr-step" id="step4">
+      <h2><span class="num">4</span>スマホを再起動する</h2>
+      <ol><li>右側の <b>電源ボタン</b> を長く押します（2〜3秒）。</li><li><span class="k">再起動</span> をタップします。もう一度 <span class="k">再起動</span> と出たらタップします。</li><li>画面がつくまで1〜2分待ちます。</li></ol><div class="box info"><p>電源ボタンを押しても「再起動」が出ないときは、<b>電源ボタンと音量の下ボタンを同時に</b> 長く押します。</p></div>
+      <div class="tr-ans"><button type="button" data-ans="ok">✅ 解決した</button><button type="button" data-ans="ng">➡ 解決しない（次へ）</button></div>
+    </section>
+    <div class="box ok" id="tr-done">
+      <span class="ttl">🎉 解決しました</span>
+      <p>総務部への連絡はいりません。同じことがよく起きるときは、総務部に知らせてください。</p>
+      <button class="btn-big btn-plain" type="button" data-restart>↩ 最初から確認し直す</button>
+    </div>
+  <section class="tr-contact" id="tr-contact">
+    <h2>📣 総務部へ連絡してください</h2>
+    <p>ここまで確認しても直りませんでした。総務部へ連絡してください。</p>
+    <div class="tr-send">
+      <p style="margin:0"><b>① 送る文をつくる</b>（確認したことが自動で入ります）</p>
+      <div class="two">
+        <div><label for="tr-office">事業所名</label><input id="tr-office" type="text" autocomplete="organization" placeholder="例：○○事業所"></div>
+        <div><label for="tr-name">名前</label><input id="tr-name" type="text" autocomplete="name" placeholder="例：山田"></div>
+      </div>
+      <label for="tr-msg">送る文</label>
+      <textarea id="tr-msg" readonly></textarea>
+      <button class="btn-big btn-copy" id="tr-copy" type="button">📋 送る文をコピーする</button>
+      <p style="margin:12px 0 0"><b>② LINE に貼り付けて送る</b>（または電話する）。エラーの写真があれば、続けて送ってください。</p>
+    </div>
+    <div data-contact></div>
+  </section>
+  </div>
+<div class="box warn"><span class="ttl">🚫 やってはいけないこと</span><ul><li>スマホを <b>初期化しない</b></li><li>アプリを <b>インストールしない</b></li><li>設定を <b>変えない</b>（このページで案内していること以外）</li><li>スマホを <b>分解しない</b>・SIMカードを抜かない</li><li>パスワード・暗証番号を <b>何回も入れ直さない</b>（ロックされることがあります）</li></ul></div>
+</main>
+
+<footer class="site-foot">総務部 ／ <a href="../../index.html">ホームへ戻る</a></footer>
+<script src="../../assets/contact.js"></script>
+<script src="../../assets/trouble.js"></script>
+</body>
+</html>
