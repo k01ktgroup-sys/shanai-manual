@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>総務部 受付・タスク管理</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="総務タスク">
+<meta name="theme-color" content="#1f4e79">
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#1d2433; --sub:#5d6678; --line:#e1e4ea;
+    --pri:#1f4e79; --pri-soft:#e6eef7;
+    --red:#c0392b; --red-soft:#fdecea; --amb:#b7791f; --amb-soft:#fdf3e1;
+    --grn:#2f7d4a; --grn-soft:#e6f4ea; --gry-soft:#eef0f3; --pur:#6b4fa0; --pur-soft:#efeaf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+    font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  header{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;
+    padding:10px 14px calc(10px) 14px;display:flex;align-items:center;gap:10px}
+  header h1{font-size:16px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me{font-size:13px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:16px;padding:4px 10px;cursor:pointer}
+  .iconbtn{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 6px}
+  nav.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+  nav.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent}
+  nav.tabs button.on{color:var(--pri);font-weight:700;border-bottom-color:var(--pri)}
+  nav.tabs .badge[hidden]{display:none}
+  nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;margin-left:3px;line-height:18px}
+  @media (max-width:760px){
+    nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+    nav.tabs button{border-bottom:0;border-top:3px solid transparent;font-size:12px;padding:8px 2px}
+    nav.tabs button.on{border-top-color:var(--pri)}
+    nav.tabs .ic{display:block;font-size:19px;line-height:1.2}
+    main{padding-bottom:84px !important}
+  }
+  @media (min-width:761px){ nav.tabs .ic{margin-right:4px} }
+  main{max-width:1180px;margin:0 auto;padding:14px}
+  .view{display:none}.view.on{display:block}
+  h2{font-size:15px;margin:18px 0 8px;color:var(--sub);font-weight:700}
+  h2:first-child{margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  .alert{border-radius:10px;padding:10px 12px;cursor:pointer;border:1px solid transparent;text-align:left;background:var(--gry-soft)}
+  .alert .n{font-size:24px;font-weight:700;line-height:1.1}
+  .alert .l{font-size:12px;color:var(--sub)}
+  .alert.red{background:var(--red-soft);border-color:#f5c6c0}.alert.red .n{color:var(--red)}
+  .alert.amb{background:var(--amb-soft);border-color:#f3dcae}.alert.amb .n{color:var(--amb)}
+  .alert.pur{background:var(--pur-soft);border-color:#dccff1}.alert.pur .n{color:var(--pur)}
+  .alert.zero{opacity:.55}
+  .people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:900px){.people{grid-template-columns:1fr}}
+  .person h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .person h3 .you{font-size:11px;background:var(--pri);color:#fff;border-radius:8px;padding:1px 7px;font-weight:400}
+  .counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .cnt{font-size:12px;border-radius:12px;padding:2px 9px;background:var(--gry-soft);color:var(--sub)}
+  .cnt b{color:var(--ink)}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;border-left:4px solid var(--line)}
+  .task:hover{border-color:#c7cdd8}
+  .task.urgent{border-left-color:var(--red)}
+  .task .top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+  .task .top .id{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .task .body{margin:3px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .task .meta{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px}
+  .person .task{padding:8px 10px}
+  .chip{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;white-space:nowrap}
+  .st-未振り分け{background:var(--red-soft);color:var(--red)}
+  .st-引継確認待ち{background:var(--amb-soft);color:var(--amb)}
+  .st-対応中{background:var(--pri-soft);color:var(--pri)}
+  .st-回答待ち{background:var(--pur-soft);color:var(--pur)}
+  .st-完了{background:var(--grn-soft);color:var(--grn)}
+  .urg{background:var(--red);color:#fff}
+  .due-over{color:var(--red);font-weight:700}
+  .due-today{color:var(--amb);font-weight:700}
+  .empty{color:var(--sub);font-size:13px;padding:10px;text-align:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-size:14px;color:var(--sub)}
+  .seg button.on{background:var(--pri);color:#fff}
+  .seg button .c{font-size:11px;opacity:.85;margin-left:3px}
+  select,input[type=text],input[type=date],input[type=search],input[type=tel],input[type=password],textarea{
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-height:38px;max-width:100%}
+  textarea{width:100%;min-height:84px;resize:vertical}
+  .toolbar input[type=search]{flex:1;min-width:160px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+  .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .btn.grn{background:var(--grn);color:#fff;border-color:var(--grn)}
+  .btn.amb{background:var(--amb);color:#fff;border-color:var(--amb)}
+  .btn.ghost{background:none}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.sm{padding:4px 10px;font-size:13px}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form .full{grid-column:1/-1}
+  @media (max-width:640px){.form{grid-template-columns:1fr}}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+  label.f > input,label.f > select,label.f > textarea{width:100%;color:var(--ink);font-size:15px}
+  .req::after{content:" *";color:var(--red)}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font-size:14px}
+  .pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .pill.on.red{background:var(--red);border-color:var(--red)}
+  /* 詳細パネル */
+  .overlay{position:fixed;inset:0;background:rgba(20,26,38,.45);z-index:40;display:none}
+  .overlay.on{display:block}
+  .panel{position:fixed;z-index:41;background:var(--bg);top:0;right:0;bottom:0;width:min(560px,100%);
+    transform:translateX(105%);transition:transform .18s ease;display:flex;flex-direction:column}
+  .panel.on{transform:none}
+  .panel .ph{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:8px}
+  .panel .ph .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+  .panel .pb{overflow:auto;padding:14px;flex:1;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .close{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:var(--sub)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+  .box.hl{border-color:#f3dcae;background:var(--amb-soft)}
+  dl.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:0;font-size:14px}
+  dl.kv dt{color:var(--sub);font-size:13px}
+  dl.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{position:relative;padding:0 0 12px 18px;font-size:13px}
+  .tl li::before{content:"";position:absolute;left:4px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+  .tl li::after{content:"";position:absolute;left:7.5px;top:16px;bottom:0;width:1px;background:var(--line)}
+  .tl li:last-child::after{display:none}
+  .tl .w{color:var(--sub);font-size:12px}
+  .tl .t{font-weight:700;margin-right:4px}
+  .log-day{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 6px}
+  .log-row{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:14px;cursor:pointer}
+  .log-row .h{font-size:12px;color:var(--sub);display:flex;gap:8px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .stat .n{font-size:22px;font-weight:700}
+  .stat .l{font-size:12px;color:var(--sub)}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:9px 16px;border-radius:20px;z-index:60;font-size:14px;display:none;max-width:90%}
+  .toast.on{display:block}
+  .toast.err{background:var(--red)}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(244,245,247,.7);z-index:70;font-size:14px;color:var(--sub)}
+  .loading[hidden]{display:none}
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(20,26,38,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .modal .card{max-width:380px;width:100%}
+  .hint{font-size:12px;color:var(--sub)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .linkrow{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:16px}
+  .linkrow a{color:var(--pri)}
+  .login{position:fixed;inset:0;z-index:90;background:var(--pri);display:flex;align-items:center;justify-content:center;padding:16px}
+  .login[hidden]{display:none}
+  .login .card{max-width:380px;width:100%;padding:20px}
+  .login h1{font-size:18px;margin:0 0 4px}
+  .login .pills{margin:10px 0 14px}
+  .login input[type=password]{width:100%;font-size:16px}
+  .login label input{width:auto;min-height:0}
+  .login .err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
+  .menu{position:absolute;right:10px;top:48px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:30;min-width:200px;overflow:hidden}
+  .menu[hidden]{display:none}
+  .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px;cursor:pointer;font-size:14px}
+  .menu button:hover{background:var(--gry-soft)}
+  .menu .who{padding:10px 14px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+  .set-table{width:100%;border-collapse:collapse;font-size:14px}
+  .set-table th,.set-table td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+  .set-table input[type=text]{width:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>総務部 受付・タスク管理</h1>
+  <button class="iconbtn" id="refreshBtn" title="最新にする">⟳</button>
+  <button class="me" id="meBtn">―</button>
+  <div class="menu" id="meMenu" hidden></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="home" class="on"><span class="ic">🏠</span>ホーム</button>
+  <button data-v="list"><span class="ic">📋</span>タスク一覧<span class="badge" id="badgeOpen" hidden></span></button>
+  <button data-v="log"><span class="ic">🕘</span>対応履歴</button>
+  <button data-v="new"><span class="ic">＋</span>新規受付</button>
+  <button data-v="settings" id="tabSettings" hidden><span class="ic">⚙</span>設定</button>
+</nav>
+
+<main>
+  <!-- ホーム -->
+  <section class="view on" id="v-home">
+    <h2>要確認</h2>
+    <div class="alerts" id="alerts"></div>
+    <div id="checkoutBox"></div>
+    <h2>担当者ごとの割り当て</h2>
+    <div class="people" id="people"></div>
+    <div class="linkrow" id="links"></div>
+  </section>
+
+  <!-- タスク一覧 -->
+  <section class="view" id="v-list">
+    <div class="toolbar">
+      <div class="seg" id="segGroup"></div>
+    </div>
+    <div class="toolbar">
+      <select id="fAssignee"></select>
+      <select id="fExtra">
+        <option value="">絞り込みなし</option>
+        <option value="urgent">緊急のみ</option>
+        <option value="overdue">期限切れ・今日まで</option>
+        <option value="unaccepted">引受未確認</option>
+        <option value="unreported">完了連絡が未</option>
+      </select>
+      <input type="search" id="fText" placeholder="内容・事業所・受付番号で検索">
+    </div>
+    <div class="list" id="taskList"></div>
+  </section>
+
+  <!-- 対応履歴 -->
+  <section class="view" id="v-log">
+    <div class="toolbar">
+      <select id="lWho"></select>
+      <div class="seg" id="segPeriod"></div>
+      <input type="search" id="lText" placeholder="履歴を検索">
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- 新規受付 -->
+  <section class="view" id="v-new">
+    <div class="card">
+      <div class="form" id="newForm">
+        <div class="full">
+          <div class="hint" style="margin-bottom:4px">受付方法</div>
+          <div class="pills" id="nChannel"></div>
+        </div>
+        <label class="f">事業所<input type="text" id="nOffice" list="officeList" autocomplete="off"></label>
+        <label class="f">依頼者<input type="text" id="nRequester"></label>
+        <label class="f">連絡先<input type="tel" id="nContact"></label>
+        <div class="f">
+          <div class="hint" style="margin-bottom:4px">緊急度</div>
+          <div class="pills" id="nUrgency"></div>
+        </div>
+        <label class="f full"><span class="req">内容</span><textarea id="nContent" placeholder="何が・どこで・どうなっているか／必要な物や数量など"></textarea></label>
+        <label class="f">業務区分<select id="nCategory"></select></label>
+        <label class="f">業務への影響<select id="nImpact">
+          <option value="">―</option><option>業務は止まっていない</option><option>一部の業務に支障がある</option><option>業務が止まっている</option>
+        </select></label>
+        <label class="f">希望期限<input type="date" id="nDue"></label>
+        <label class="f">担当者（決まっていれば）<select id="nAssignee"></select></label>
+        <label class="f">次の行動<input type="text" id="nNext" placeholder="例：見積を取る／現地を確認する"></label>
+        <label class="f">次の行動の期限<input type="date" id="nNextDue"></label>
+        <div class="full row">
+          <button class="btn pri" id="nSubmit">受付を登録</button>
+          <span class="hint">担当者を自分以外にすると「引継確認待ち」、自分にすると「対応中」で登録されます。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 設定（管理者のみ） -->
+  <section class="view" id="v-settings">
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-weight:700;margin-bottom:6px">メンバー</div>
+      <div class="hint" style="margin-bottom:8px">引継ぎ・新規受付の通知メールの送り先です。パスコードを忘れた人は「リセット」にチェックして保存すると、次回ログイン時に設定し直せます。</div>
+      <table class="set-table" id="setMembers"></table>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <label class="f">受付ページの案内文（受付時間・緊急連絡先など。そのまま受付ページの上部に表示されます）<textarea id="setNotice" style="min-height:160px"></textarea></label>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <label class="f">事業所一覧（1行に1つ。受付ページと入力候補に表示されます）<textarea id="setOffices" style="min-height:160px"></textarea></label>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <label class="f">業務区分（1行に1つ）<textarea id="setCategories" style="min-height:120px"></textarea></label>
+    </div>
+    <div class="row"><button class="btn pri" id="setSave">設定を保存</button><span class="hint" id="mailState"></span></div>
+  </section>
+</main>
+
+<datalist id="officeList"></datalist>
+
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel">
+  <div class="ph"><span class="id" id="pId"></span><span id="pStatus"></span><button class="close" id="pClose">×</button></div>
+  <div class="pb" id="pBody"></div>
+</aside>
+
+<div class="login" id="login" hidden>
+  <div class="card">
+    <h1>総務部 受付・タスク管理</h1>
+    <div class="hint">名前を選んでパスコードを入力してください</div>
+    <div class="pills" id="lgNames"></div>
+    <div id="lgFirst" class="hint" hidden style="margin-bottom:8px;color:var(--amb)">初めてのログインです。6文字以上のパスコードを決めて、2回入力してください。</div>
+    <input type="password" id="lgPin" placeholder="パスコード" autocomplete="current-password">
+    <input type="password" id="lgPin2" placeholder="パスコード（確認）" autocomplete="new-password" hidden style="margin-top:8px">
+    <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="lgKeep" checked>この端末ではログインしたままにする</label>
+    <div class="err" id="lgErr"></div>
+    <button class="btn pri" id="lgBtn" style="width:100%;margin-top:4px">ログイン</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading">読み込み中…</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const GROUPS = { '未処理': ['未振り分け','引継確認待ち'], '対応中': ['対応中','回答待ち'], '処理済み': ['完了'] };
+  const S = { data:null, tasks:[], me:'', view:'home', group:'未処理', period:'week', log:null, openId:null, panelMode:'view' };
+
+  /* ---------- サーバー呼び出し（Supabase） ---------- */
+  const SB_URL = 'https://mljluhifrqxsbpoygrzh.supabase.co';
+  const SB_KEY = 'sb_publishable_MImyk2sDueH4jF8oxBmTeA_pw7WQg2x';
+  const CRED_KEY = 'soumu_cred';
+  let CRED = null;
+  try { CRED = JSON.parse(localStorage.getItem(CRED_KEY) || sessionStorage.getItem(CRED_KEY) || 'null'); } catch (e) {}
+  async function rpc(fn, args){
+    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    });
+    let body = null; try { body = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((body && (body.message || body.hint)) || ('通信エラー（' + res.status + '）'));
+    if (body && body.error) {
+      if (body.auth) { logout(true); }
+      throw new Error(body.error);
+    }
+    return body;
+  }
+  const auth = () => ({ p_name: CRED ? CRED.name : '', p_pin: CRED ? CRED.pin : '' });
+  function call(fn){
+    const a = Array.prototype.slice.call(arguments, 1);
+    switch (fn) {
+      case 'getInitData': return rpc('soumu_init', auth());
+      case 'getTasks':    return rpc('soumu_get_tasks', auth()).then(r => r.tasks);
+      case 'getLog':      return rpc('soumu_get_log', Object.assign(auth(), { p_task: a[0] || '' })).then(r => r.log);
+      case 'createTask':  return rpc('soumu_create', Object.assign(auth(), { p: a[0] }));
+      case 'updateTask':  return rpc('soumu_update', Object.assign(auth(), { p_id: a[0], p_action: a[1], p: a[2] || {} }));
+      case 'saveSettings':return rpc('soumu_save_settings', Object.assign(auth(), { p: a[0] }));
+    }
+    return Promise.reject(new Error('unknown ' + fn));
+  }
+  function busy(on){ $('loading').hidden = !on; }
+  let toastTimer;
+  function toast(msg, err){
+    const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', err ? 5000 : 2200);
+  }
+  function fail(e){ busy(false); toast((e && e.message) ? e.message : String(e), true); }
+
+  /* ---------- 日付 ---------- */
+  function todayStr(){
+    const d = new Date(Date.now() + 9*3600e3); // 日本時間
+    return d.toISOString().slice(0,10);
+  }
+  function dueClass(d){ if(!d) return ''; const t = todayStr(); return d < t ? 'due-over' : (d === t ? 'due-today' : ''); }
+  function md(d){ if(!d) return ''; const p = d.slice(5,10).split('-'); return (+p[0]) + '/' + (+p[1]); }
+  function effDue(t){ // 判断に使う期限：次の行動期限 → 希望期限
+    return t['次の行動期限'] || t['希望期限'] || '';
+  }
+
+  /* ---------- ログイン ---------- */
+  let lgName = '', lgHasPin = true;
+  function showLogin(msg){
+    $('login').hidden = false; $('lgErr').textContent = msg || ''; $('lgPin').value = ''; $('lgPin2').value = '';
+    rpc('soumu_members_public').then(list => {
+      $('lgNames').innerHTML = list.map(m => '<button type="button" class="pill'+(m.name===lgName?' on':'')+'" data-n="'+esc(m.name)+'" data-p="'+(m.hasPin?1:0)+'">'+esc(m.name)+'</button>').join('');
+      const cur = list.find(m => m.name === lgName); if (cur) setLgName(cur.name, cur.hasPin);
+    }).catch(e => $('lgErr').textContent = e.message);
+  }
+  function setLgName(n, hasPin){
+    lgName = n; lgHasPin = hasPin;
+    $('lgFirst').hidden = hasPin; $('lgPin2').hidden = hasPin;
+    $('lgPin').placeholder = hasPin ? 'パスコード' : '新しいパスコード（6文字以上）';
+    $('lgPin').focus();
+  }
+  $('lgNames').addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    $('lgNames').querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b));
+    setLgName(b.dataset.n, b.dataset.p === '1');
+  });
+  ['lgPin','lgPin2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('lgBtn').click(); }));
+  $('lgBtn').addEventListener('click', () => {
+    const pin = $('lgPin').value;
+    if (!lgName) return $('lgErr').textContent = '名前を選んでください';
+    if (!pin) return $('lgErr').textContent = 'パスコードを入力してください';
+    if (!lgHasPin && pin !== $('lgPin2').value) return $('lgErr').textContent = '確認用のパスコードが一致しません';
+    $('lgBtn').disabled = true; $('lgErr').textContent = '';
+    rpc('soumu_login', { p_name: lgName, p_pin: pin }).then(() => {
+      CRED = { name: lgName, pin: pin };
+      const st = $('lgKeep').checked ? localStorage : sessionStorage;
+      st.setItem(CRED_KEY, JSON.stringify(CRED));
+      $('lgBtn').disabled = false; $('login').hidden = true; init();
+    }).catch(e => { $('lgBtn').disabled = false; $('lgErr').textContent = e.message; });
+  });
+  function logout(silent){
+    CRED = null; localStorage.removeItem(CRED_KEY); sessionStorage.removeItem(CRED_KEY);
+    S.data = null; closePanel(); $('meMenu').hidden = true; show('home');
+    showLogin(silent ? 'もう一度ログインしてください' : '');
+  }
+  $('meBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const m = $('meMenu');
+    m.innerHTML = '<div class="who">'+esc(S.me)+' としてログイン中</div><button data-m="pc">事業所向け受付ページを開く</button><button data-m="logout">ログアウト</button>';
+    m.hidden = !m.hidden;
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#meMenu')) $('meMenu').hidden = true; });
+  $('meMenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    if (b.dataset.m === 'logout') logout(false);
+    if (b.dataset.m === 'pc') window.open('../', '_blank');
+  });
+
+  /* ---------- 初期化 ---------- */
+  function init(){
+    if (!CRED) return showLogin('');
+    busy(true);
+    call('getInitData').then(d => {
+      S.data = d; S.tasks = d.tasks; S.me = d.me.name;
+      setupStatic();
+      busy(false);
+      renderAll();
+    }).catch(fail);
+  }
+
+  function setupStatic(){
+    const d = S.data;
+    $('officeList').innerHTML = d.offices.map(o => '<option value="'+esc(o)+'">').join('');
+    $('nCategory').innerHTML = '<option value="">―</option>' + d.categories.map(c => '<option>'+esc(c)+'</option>').join('');
+    $('nAssignee').innerHTML = '<option value="">未定（未振り分け）</option>' + d.staff.map(n => '<option>'+esc(n)+'</option>').join('');
+    $('fAssignee').innerHTML = '<option value="">担当：全員</option><option value="__none">担当：未割当</option>' +
+      d.staff.map(n => '<option value="'+esc(n)+'">担当：'+esc(n)+'</option>').join('');
+    $('lWho').innerHTML = '<option value="">実施者：全員</option>' + d.staff.map(n => '<option value="'+esc(n)+'">実施者：'+esc(n)+'</option>').join('');
+    $('lWho').value = d.staff[0] || ''; // 一次受付の担当（設定の並び順で先頭の人）
+    pills('nChannel', d.channels.filter(c => c !== 'フォーム'), '電話');
+    pills('nUrgency', d.urgencies, '通常');
+    const per = [['today','今日'],['week','今週'],['month','今月'],['last','先月'],['all','すべて']];
+    $('segPeriod').innerHTML = per.map(p => '<button data-p="'+p[0]+'"'+(p[0]===S.period?' class="on"':'')+'>'+p[1]+'</button>').join('');
+    $('links').innerHTML = '<a href="../" target="_blank">📨 事業所向け受付ページ</a>' +
+      (d.mailReady ? '' : '<span class="hint">（メール通知は未設定です）</span>');
+    $('tabSettings').hidden = !d.me.isAdmin;
+    if (d.me.isAdmin) renderSettings();
+  }
+  function pills(id, list, def){
+    const el = $(id);
+    el.innerHTML = list.map(v => '<button type="button" class="pill'+(v===def?' on':'')+(v==='緊急'?' red':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('');
+    el.onclick = e => { const b = e.target.closest('.pill'); if(!b) return; el.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
+  }
+  const pillVal = id => { const b = $(id).querySelector('.pill.on'); return b ? b.dataset.v : ''; };
+
+  /* ---------- 画面切替 ---------- */
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if(!b) return;
+    show(b.dataset.v);
+  });
+  function show(v){
+    S.view = v;
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+    if (v === 'log') loadLog(); else if (v === 'settings') renderSettings(); else renderAll();
+    window.scrollTo(0,0);
+  }
+
+  function renderAll(){
+    if (!S.data) return;
+    $('meBtn').textContent = S.me + ' ▾';
+    const open = S.tasks.filter(t => t['状況'] !== '完了').length;
+    const b = $('badgeOpen'); const un = S.tasks.filter(t => t['状況'] === '未振り分け').length;
+    b.hidden = !un; b.textContent = un;
+    if (S.view === 'home') renderHome();
+    if (S.view === 'list') renderList();
+    if (S.view === 'log' && S.log) renderLog();
+  }
+
+  /* ---------- ホーム ---------- */
+  function renderHome(){
+    const T = S.tasks, open = T.filter(t => t['状況'] !== '完了'), today = todayStr();
+    const A = [
+      { k:'unassigned', l:'未振り分け', n: open.filter(t => t['状況']==='未振り分け').length, c:'red' },
+      { k:'unaccepted', l:'引受確認待ち', n: open.filter(t => t['状況']==='引継確認待ち').length, c:'amb' },
+      { k:'mine', l:'自分の引受待ち', n: open.filter(t => t['状況']==='引継確認待ち' && t['担当者']===S.me).length, c:'amb' },
+      { k:'overdue', l:'期限切れ・今日まで', n: open.filter(t => effDue(t) && effDue(t) <= today).length, c:'red' },
+      { k:'urgent', l:'緊急（未完了）', n: open.filter(t => t['緊急度']==='緊急').length, c:'red' },
+      { k:'waiting', l:'回答待ち', n: open.filter(t => t['状況']==='回答待ち').length, c:'pur' },
+      { k:'unreported', l:'完了連絡が未', n: T.filter(t => t['状況']==='完了' && t['完了連絡']==='未').length, c:'amb' }
+    ];
+    $('alerts').innerHTML = A.map(a => '<button class="alert '+a.c+(a.n?'':' zero')+'" data-k="'+a.k+'"><div class="n">'+a.n+'</div><div class="l">'+a.l+'</div></button>').join('');
+
+    // 退勤前チェック（月水金14:30〜／火木17:30〜に表示）
+    const now = new Date(Date.now() + 9*3600e3), dow = now.getUTCDay(), hm = now.getUTCHours()*60 + now.getUTCMinutes();
+    const checkAt = [1,3,5].indexOf(dow) >= 0 ? 14*60+30 : ([2,4].indexOf(dow) >= 0 ? 17*60+30 : null);
+    const box = $('checkoutBox');
+    if (checkAt !== null && hm >= checkAt && hm < checkAt + 120) {
+      const items = open.filter(t => t['状況']==='引継確認待ち' || t['状況']==='回答待ち' || t['状況']==='未振り分け' || (effDue(t) && effDue(t) <= today) || t['緊急度']==='緊急');
+      box.innerHTML = '<h2>退勤前チェック（' + (checkAt===870?'14:30':'17:30') + '）</h2><div class="box hl">' +
+        '<div class="hint" style="margin-bottom:8px">当日中の対応／次回出勤まで待てない案件／引受未確認／返信待ちを確認し、担当者と次の行動を確定してください。</div>' +
+        (items.length ? '<div class="list">' + items.map(taskCard).join('') + '</div>' : '<div class="empty">確認が必要な案件はありません</div>') + '</div>';
+    } else box.innerHTML = '';
+
+    // 担当者別
+    $('people').innerHTML = S.data.staff.map(n => {
+      const mine = open.filter(t => t['担当者'] === n).sort(sortOpen);
+      const c = st => mine.filter(t => t['状況']===st).length;
+      const doneMonth = T.filter(t => t['担当者']===n && t['状況']==='完了' && (t['完了日時']||'').slice(0,7) === todayStr().slice(0,7)).length;
+      return '<div class="card person"><h3>'+esc(n)+(n===S.me?'<span class="you">あなた</span>':'')+'</h3>' +
+        '<div class="counts"><span class="cnt">引継確認待ち <b>'+c('引継確認待ち')+'</b></span><span class="cnt">対応中 <b>'+c('対応中')+'</b></span>' +
+        '<span class="cnt">回答待ち <b>'+c('回答待ち')+'</b></span><span class="cnt">今月完了 <b>'+doneMonth+'</b></span></div>' +
+        '<div class="list">' + (mine.length ? mine.map(taskCard).join('') : '<div class="empty">担当中の案件はありません</div>') + '</div></div>';
+    }).join('');
+  }
+  $('alerts').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if(!b) return;
+    const k = b.dataset.k;
+    $('fAssignee').value = ''; $('fExtra').value = ''; $('fText').value = '';
+    if (k === 'unassigned') { S.group = '未処理'; $('fAssignee').value = '__none'; }
+    else if (k === 'unaccepted') { S.group = '未処理'; $('fExtra').value = 'unaccepted'; }
+    else if (k === 'mine') { S.group = '未処理'; $('fExtra').value = 'unaccepted'; $('fAssignee').value = S.me; }
+    else if (k === 'overdue') { S.group = 'open'; $('fExtra').value = 'overdue'; }
+    else if (k === 'urgent') { S.group = 'open'; $('fExtra').value = 'urgent'; }
+    else if (k === 'waiting') { S.group = '対応中'; $('fText').value = '回答待ち'; }
+    else if (k === 'unreported') { S.group = '処理済み'; $('fExtra').value = 'unreported'; }
+    show('list');
+  });
+
+  function sortOpen(a, b){
+    const u = (b['緊急度']==='緊急') - (a['緊急度']==='緊急'); if (u) return u;
+    const da = effDue(a) || '9999', db = effDue(b) || '9999'; if (da !== db) return da < db ? -1 : 1;
+    return a['受付日時'] < b['受付日時'] ? 1 : -1;
+  }
+
+  function taskCard(t){
+    const due = effDue(t), dc = dueClass(due);
+    return '<div class="task'+(t['緊急度']==='緊急'?' urgent':'')+'" data-id="'+esc(t['受付番号'])+'">' +
+      '<div class="top"><span class="id">'+esc(t['受付番号'])+'</span>' +
+      (t['緊急度']==='緊急' ? '<span class="chip urg">緊急</span>' : '') +
+      '<span class="chip st-'+esc(t['状況'])+'">'+esc(t['状況'])+'</span>' +
+      '<span style="margin-left:auto">'+esc(t['受付方法'])+'・'+esc((t['受付日時']||'').slice(5,16).replace('-','/'))+'</span></div>' +
+      '<div class="body">'+esc(t['内容'])+'</div>' +
+      '<div class="meta"><span>'+esc([t['事業所'], t['依頼者']].filter(Boolean).join('／') || '―')+'</span>' +
+      '<span>担当：'+esc(t['担当者'] || '未割当')+'</span>' +
+      (due ? '<span class="'+dc+'">期限 '+md(due)+'</span>' : '') +
+      (t['次の行動'] ? '<span>次：'+esc(t['次の行動'])+'</span>' : '') +
+      (t['状況']==='完了' && t['完了連絡']==='未' ? '<span class="due-today">完了連絡 未</span>' : '') +
+      '</div></div>';
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.task[data-id]'); if (c) openPanel(c.dataset.id);
+  });
+
+  /* ---------- タスク一覧 ---------- */
+  function renderList(){
+    const T = S.tasks;
+    const cnt = g => T.filter(t => GROUPS[g].indexOf(t['状況']) >= 0).length;
+    const segs = [['未処理', cnt('未処理')], ['対応中', cnt('対応中')], ['処理済み', cnt('処理済み')], ['open','未完了すべて'], ['all','すべて']];
+    $('segGroup').innerHTML = segs.map(s => {
+      const label = (s[0]==='open'||s[0]==='all') ? s[1] : s[0] + '<span class="c">' + s[1] + '</span>';
+      return '<button data-g="'+s[0]+'"'+(S.group===s[0]?' class="on"':'')+'>'+label+'</button>';
+    }).join('');
+    const who = $('fAssignee').value, ex = $('fExtra').value, q = $('fText').value.trim().toLowerCase(), today = todayStr();
+    let list = T.filter(t => {
+      if (S.group === 'open') { if (t['状況'] === '完了') return false; }
+      else if (S.group !== 'all' && GROUPS[S.group].indexOf(t['状況']) < 0) return false;
+      if (who === '__none' && t['担当者']) return false;
+      if (who && who !== '__none' && t['担当者'] !== who) return false;
+      if (ex === 'urgent' && t['緊急度'] !== '緊急') return false;
+      if (ex === 'overdue' && !(effDue(t) && effDue(t) <= today && t['状況'] !== '完了')) return false;
+      if (ex === 'unaccepted' && t['状況'] !== '引継確認待ち') return false;
+      if (ex === 'unreported' && !(t['状況']==='完了' && t['完了連絡']==='未')) return false;
+      if (q) {
+        const hay = [t['受付番号'],t['内容'],t['事業所'],t['依頼者'],t['担当者'],t['状況'],t['次の行動'],t['結果'],t['業務区分']].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (S.group === '処理済み') list.sort((a,b) => (a['完了日時'] < b['完了日時'] ? 1 : -1));
+    else if (S.group === 'all') list.sort((a,b) => (a['受付日時'] < b['受付日時'] ? 1 : -1));
+    else list.sort(sortOpen);
+    $('taskList').innerHTML = list.length ? list.map(taskCard).join('') : '<div class="empty">該当する案件はありません</div>';
+  }
+  $('segGroup').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; S.group = b.dataset.g; renderList(); });
+  ['fAssignee','fExtra'].forEach(id => $(id).addEventListener('change', renderList));
+  $('fText').addEventListener('input', renderList);
+
+  /* ---------- 詳細パネル ---------- */
+  function findTask(id){ return S.tasks.find(t => t['受付番号'] === id); }
+  function openPanel(id){
+    S.openId = id; S.panelMode = 'view'; S.panelLog = null;
+    $('overlay').classList.add('on'); $('panel').classList.add('on');
+    renderPanel();
+    call('getLog', id).then(l => { if (S.openId === id) { S.panelLog = l; renderPanel(); } }).catch(fail);
+  }
+  function closePanel(){ S.openId = null; $('overlay').classList.remove('on'); $('panel').classList.remove('on'); }
+  $('pClose').onclick = closePanel; $('overlay').onclick = closePanel;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+  function renderPanel(){
+    const t = findTask(S.openId); if (!t) return closePanel();
+    $('pId').textContent = t['受付番号'];
+    $('pStatus').innerHTML = (t['緊急度']==='緊急'?'<span class="chip urg">緊急</span> ':'') + '<span class="chip st-'+esc(t['状況'])+'">'+esc(t['状況'])+'</span>';
+    let h = '';
+    if (S.panelMode === 'edit') h = editForm(t);
+    else {
+      h += actionArea(t);
+      const due = (k) => t[k] ? '<span class="'+dueClass(t[k])+'">'+esc(t[k])+'</span>' : '';
+      const rows = [
+        ['内容', esc(t['内容'])],
+        ['事業所', esc(t['事業所'])], ['依頼者', esc(t['依頼者'])], ['連絡先', esc(t['連絡先'])],
+        ['業務区分', esc(t['業務区分'])], ['業務への影響', esc(t['業務への影響'])],
+        ['希望期限', t['状況']==='完了' ? esc(t['希望期限']) : due('希望期限')],
+        ['担当者', esc(t['担当者'] || '未割当') + (t['引受確認'] ? '<span class="hint">（引受 '+esc(t['引受確認'].slice(5).replace('-','/'))+'）</span>' : '')],
+        ['次の行動', esc(t['次の行動'])], ['次の行動期限', t['状況']==='完了' ? esc(t['次の行動期限']) : due('次の行動期限')],
+        ['結果', esc(t['結果'])], ['完了連絡', esc(t['完了連絡'])], ['完了日時', esc(t['完了日時'])],
+        ['受付', esc(t['受付日時']) + '／' + esc(t['受付方法']) + '／' + esc(t['受付者'])],
+        ['最終更新', esc(t['更新日時']) + '／' + esc(t['更新者'])]
+      ].filter(r => r[1]);
+      h += '<div class="box"><dl class="kv">' + rows.map(r => '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('') + '</dl>' +
+        '<div style="margin-top:10px"><button class="btn sm" data-a="edit">✎ 項目を修正</button></div></div>';
+      h += '<div class="box"><div style="font-weight:700;margin-bottom:6px">メモを残す</div>' +
+        '<textarea id="noteText" placeholder="電話で状況確認した、見積依頼済み など"></textarea>' +
+        '<div style="margin-top:8px"><button class="btn sm pri" data-a="note">メモを追加</button></div></div>';
+      h += '<div class="box"><div style="font-weight:700;margin-bottom:8px">この案件の対応履歴</div>' +
+        (S.panelLog ? (S.panelLog.length ? '<ul class="tl">' + S.panelLog.map(l =>
+          '<li><div class="w">'+esc(l.at)+'　'+esc(l.who)+'</div><span class="t">'+esc(l.type)+'</span>'+esc(l.text)+'</li>').join('') + '</ul>'
+          : '<div class="empty">履歴はまだありません</div>') : '<div class="empty">読み込み中…</div>') + '</div>';
+    }
+    $('pBody').innerHTML = h;
+  }
+
+  function staffButtons(cur){
+    return S.data.staff.map(n => '<button type="button" class="pill'+(n===cur?' on':'')+'" data-v="'+esc(n)+'">'+esc(n)+(n===S.me?'（自分）':'')+'</button>').join('');
+  }
+
+  function actionArea(t){
+    const st = t['状況']; let h = '<div class="box">';
+    if (st === '未振り分け' || S.panelMode === 'assign') {
+      h += '<div style="font-weight:700;margin-bottom:6px">'+(st==='未振り分け'?'担当者に振り分ける':'振り分け直す')+'</div>' +
+        '<div class="pills" id="asTo">'+staffButtons(st==='未振り分け'?'':t['担当者'])+'</div>' +
+        '<div class="form" style="margin-top:10px">' +
+        '<label class="f">次の行動<input type="text" id="asNext" value="'+esc(t['次の行動'])+'"></label>' +
+        '<label class="f">次の行動の期限<input type="date" id="asNextDue" value="'+esc(t['次の行動期限'])+'"></label>' +
+        '<label class="f full">引継ぎメモ（任意）<input type="text" id="asNote" placeholder="例：写真は共有フォルダに保存済み"></label></div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="assign">振り分ける</button>' +
+        (S.panelMode==='assign' ? '<button class="btn ghost" data-a="cancel">やめる</button>' : '') + '</div>' +
+        '<div class="hint" style="margin-top:6px">自分以外を選ぶと「引継確認待ち」になり、相手が「引き受けました」を押すまで追跡されます。</div>';
+    } else if (S.panelMode === 'complete') {
+      h += '<div style="font-weight:700;margin-bottom:6px">完了にする</div>' +
+        '<label class="f">結果<textarea id="cpResult">'+esc(t['結果'])+'</textarea></label>' +
+        '<div class="hint" style="margin:8px 0 4px">依頼元への完了連絡</div><div class="pills" id="cpRep">' +
+        ['済','未','不要'].map(v => '<button type="button" class="pill'+(v==='済'?' on':'')+'" data-v="'+v+'">'+v+'</button>').join('') + '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn grn" data-a="doComplete">完了を記録</button><button class="btn ghost" data-a="cancel">やめる</button></div>';
+    } else if (st === '引継確認待ち') {
+      const mine = t['担当者'] === S.me;
+      h += '<div style="font-weight:700;margin-bottom:6px">'+esc(t['担当者'])+' さんの引受確認待ち</div>' +
+        '<div class="row">' + (mine ? '<button class="btn amb" data-a="accept">✓ 引き受けました</button>' : '<button class="btn" data-a="remind">再連絡した記録を残す</button>') +
+        '<button class="btn" data-a="reassign">振り分け直す</button>' + (!mine ? '<button class="btn ghost" data-a="accept">代わりに引受確認</button>' : '') + '</div>' +
+        (!mine ? '<div class="hint" style="margin-top:6px">確認されないまま期限が近づく場合は再連絡してください。</div>' : '');
+    } else if (st === '対応中' || st === '回答待ち') {
+      h += '<div class="row">' +
+        (st === '対応中' ? '<button class="btn" data-a="toWait">回答待ちにする</button>' : '<button class="btn" data-a="toWork">対応中に戻す</button>') +
+        '<button class="btn grn" data-a="complete">完了にする</button><button class="btn" data-a="reassign">担当を変える</button></div>';
+    } else if (st === '完了') {
+      h += '<div class="row"><span class="hint">完了済みの案件です。</span>' +
+        (t['完了連絡']==='未' ? '<button class="btn amb" data-a="reported">完了連絡済みにする</button>' : '') +
+        '<button class="btn" data-a="reopen">再開する</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function editForm(t){
+    const sel = (id, list, v) => '<select id="'+id+'"><option value="">―</option>' + list.map(o => '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('') +
+      (v && list.indexOf(v) < 0 ? '<option selected>'+esc(v)+'</option>' : '') + '</select>';
+    return '<div class="box"><div class="form">' +
+      '<label class="f full">内容<textarea id="e_内容">'+esc(t['内容'])+'</textarea></label>' +
+      '<label class="f">事業所<input type="text" id="e_事業所" list="officeList" value="'+esc(t['事業所'])+'"></label>' +
+      '<label class="f">依頼者<input type="text" id="e_依頼者" value="'+esc(t['依頼者'])+'"></label>' +
+      '<label class="f">連絡先<input type="text" id="e_連絡先" value="'+esc(t['連絡先'])+'"></label>' +
+      '<label class="f">受付方法'+sel('e_受付方法', S.data.channels, t['受付方法'])+'</label>' +
+      '<label class="f">緊急度'+sel('e_緊急度', S.data.urgencies, t['緊急度'])+'</label>' +
+      '<label class="f">業務区分'+sel('e_業務区分', S.data.categories, t['業務区分'])+'</label>' +
+      '<label class="f">業務への影響'+sel('e_業務への影響', ['業務は止まっていない','一部の業務に支障がある','業務が止まっている'], t['業務への影響'])+'</label>' +
+      '<label class="f">希望期限<input type="date" id="e_希望期限" value="'+esc(t['希望期限'])+'"></label>' +
+      '<label class="f">次の行動<input type="text" id="e_次の行動" value="'+esc(t['次の行動'])+'"></label>' +
+      '<label class="f">次の行動の期限<input type="date" id="e_次の行動期限" value="'+esc(t['次の行動期限'])+'"></label>' +
+      '<label class="f full">結果<textarea id="e_結果">'+esc(t['結果'])+'</textarea></label>' +
+      '<div class="full row"><button class="btn pri" data-a="saveEdit">保存</button><button class="btn ghost" data-a="cancel">やめる</button></div>' +
+      '</div><div class="hint" style="margin-top:8px">担当者や状況は、修正ではなく上のボタン（振り分け・完了など）から変更してください。履歴に残ります。</div></div>';
+  }
+
+  $('pBody').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if (p && p.parentElement && (p.parentElement.id === 'asTo' || p.parentElement.id === 'cpRep')) {
+      p.parentElement.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); p.classList.add('on'); return;
+    }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const t = findTask(S.openId), a = b.dataset.a, id = S.openId;
+    const v = x => { const el = $(x); return el ? el.value.trim() : undefined; };
+    switch (a) {
+      case 'edit': S.panelMode = 'edit'; renderPanel(); break;
+      case 'cancel': S.panelMode = 'view'; renderPanel(); break;
+      case 'reassign': S.panelMode = 'assign'; renderPanel(); break;
+      case 'complete': S.panelMode = 'complete'; renderPanel(); break;
+      case 'assign': {
+        const to = pillVal('asTo'); if (!to) return toast('担当者を選んでください', true);
+        act(id, 'assign', { to: to, nextAction: v('asNext'), nextDue: v('asNextDue'), note: v('asNote') },
+          to === S.me ? '自分で引き受けました' : to + ' さんへ振り分けました'); break;
+      }
+      case 'accept': act(id, 'accept', {}, '引き受けました'); break;
+      case 'remind': {
+        const n = prompt('再連絡の方法やメモ（任意）', '電話で再連絡');
+        if (n === null) return; act(id, 'remind', { note: n }, '再連絡を記録しました'); break;
+      }
+      case 'toWait': {
+        const n = prompt('誰の回答を待っていますか？（任意）', '');
+        if (n === null) return; act(id, 'status', { status: '回答待ち', note: n }, '回答待ちにしました'); break;
+      }
+      case 'toWork': act(id, 'status', { status: '対応中' }, '対応中に戻しました'); break;
+      case 'doComplete': act(id, 'complete', { result: v('cpResult'), reported: pillVal('cpRep') }, '完了を記録しました'); break;
+      case 'reported': act(id, 'edit', { '完了連絡': '済' }, '完了連絡済みにしました'); break;
+      case 'reopen': act(id, 'reopen', {}, '再開しました'); break;
+      case 'note': {
+        const n = v('noteText'); if (!n) return toast('メモを入力してください', true);
+        act(id, 'note', { note: n }, 'メモを追加しました'); break;
+      }
+      case 'saveEdit': {
+        const keys = ['内容','事業所','依頼者','連絡先','受付方法','緊急度','業務区分','業務への影響','希望期限','次の行動','次の行動期限','結果'];
+        const payload = {}; keys.forEach(k => payload[k] = v('e_' + k));
+        act(id, 'edit', payload, '保存しました'); break;
+      }
+    }
+  });
+
+  function act(id, action, payload, msg){
+    busy(true);
+    call('updateTask', id, action, payload, S.me).then(r => {
+      S.tasks = r.tasks; if (r.log) S.panelLog = r.log; S.log = null;
+      S.panelMode = 'view'; busy(false); toast(msg);
+      renderAll(); if (S.openId) renderPanel();
+    }).catch(fail);
+  }
+
+  /* ---------- 新規受付 ---------- */
+  $('nSubmit').addEventListener('click', () => {
+    const task = {
+      '受付方法': pillVal('nChannel'), '事業所': $('nOffice').value.trim(), '依頼者': $('nRequester').value.trim(),
+      '連絡先': $('nContact').value.trim(), '内容': $('nContent').value.trim(), '緊急度': pillVal('nUrgency'),
+      '業務区分': $('nCategory').value, '業務への影響': $('nImpact').value, '希望期限': $('nDue').value,
+      '担当者': $('nAssignee').value, '次の行動': $('nNext').value.trim(), '次の行動期限': $('nNextDue').value
+    };
+    if (!task['内容']) return toast('内容を入力してください', true);
+    busy(true);
+    call('createTask', task, S.me).then(r => {
+      S.tasks = r.tasks; S.log = null; busy(false); toast(r.id + ' で受け付けました');
+      ['nOffice','nRequester','nContact','nContent','nDue','nNext','nNextDue'].forEach(x => $(x).value = '');
+      $('nCategory').value = ''; $('nImpact').value = ''; $('nAssignee').value = '';
+      pills('nUrgency', S.data.urgencies, '通常');
+      show('home'); openPanel(r.id);
+    }).catch(fail);
+  });
+
+  /* ---------- 対応履歴 ---------- */
+  function loadLog(force){
+    if (S.log && !force) return renderLog();
+    $('logList').innerHTML = '<div class="empty">読み込み中…</div>';
+    call('getLog', '').then(l => { S.log = l; renderLog(); }).catch(fail);
+  }
+  function periodRange(p){
+    const t = todayStr(), y = +t.slice(0,4), m = +t.slice(5,7);
+    const pad = n => ('0' + n).slice(-2);
+    if (p === 'today') return [t, t];
+    if (p === 'week') {
+      const d = new Date(t + 'T00:00:00Z'); const dow = (d.getUTCDay() + 6) % 7;
+      d.setUTCDate(d.getUTCDate() - dow); return [d.toISOString().slice(0,10), t];
+    }
+    if (p === 'month') return [t.slice(0,7) + '-01', t];
+    if (p === 'last') { const ly = m === 1 ? y - 1 : y, lm = m === 1 ? 12 : m - 1; return [ly + '-' + pad(lm) + '-01', ly + '-' + pad(lm) + '-31']; }
+    return ['0000', '9999'];
+  }
+  const inR = (s, r) => s && s.slice(0,10) >= r[0] && s.slice(0,10) <= r[1];
+  function renderLog(){
+    const who = $('lWho').value, q = $('lText').value.trim().toLowerCase(), r = periodRange(S.period);
+    // 試行の振り返り用の集計
+    const T = S.tasks;
+    const rec = T.filter(t => inR(t['受付日時'], r));
+    const done = T.filter(t => t['状況']==='完了' && inR(t['完了日時'], r));
+    const late = rec.filter(t => { // 受付日時は日本時間の 'yyyy-MM-dd HH:mm'
+      const s = t['受付日時'], dw = new Date(s.slice(0,10) + 'T00:00:00Z').getUTCDay(), h = +s.slice(11,13);
+      return [1,3,5].indexOf(dw) >= 0 && h >= 15 && h < 18; });
+    const st = [
+      ['受付件数', rec.length],
+      ['完了件数', done.length],
+      [(who || S.data.staff[0]) + 'さんだけで完了', done.filter(t => t['担当者'] === (who || S.data.staff[0])).length],
+      ['月水金15〜18時の受付', late.length],
+      ['緊急の受付', rec.filter(t => t['緊急度']==='緊急').length]
+    ];
+    $('stats').innerHTML = st.map(s => '<div class="stat"><div class="n">'+s[1]+'</div><div class="l">'+esc(s[0])+'</div></div>').join('');
+
+    let L = S.log.filter(l => inR(l.at, r));
+    if (who) L = L.filter(l => l.who === who);
+    if (q) L = L.filter(l => (l.id + ' ' + l.type + ' ' + l.text + ' ' + l.who).toLowerCase().indexOf(q) >= 0);
+    if (!L.length) { $('logList').innerHTML = '<div class="empty" style="margin-top:14px">この期間の履歴はありません</div>'; return; }
+    let h = '', day = '';
+    const wd = ['日','月','火','水','木','金','土'];
+    L.slice(0, 500).forEach(l => {
+      const d = l.at.slice(0,10);
+      if (d !== day) { day = d; const dt = new Date(d + 'T00:00:00Z'); h += '<div class="log-day">' + (+d.slice(5,7)) + '月' + (+d.slice(8,10)) + '日（' + wd[dt.getUTCDay()] + '）</div>'; }
+      h += '<div class="log-row" data-lid="'+esc(l.id)+'"><div class="h"><span>'+esc(l.at.slice(11))+'</span><b>'+esc(l.who)+'</b><span>'+esc(l.id)+'</span><span class="chip st-対応中">'+esc(l.type)+'</span></div>'+esc(l.text)+'</div>';
+    });
+    if (L.length > 500) h += '<div class="empty">ほか ' + (L.length - 500) + ' 件（期間を絞ってください）</div>';
+    $('logList').innerHTML = h;
+  }
+  $('lWho').addEventListener('change', () => S.log && renderLog());
+  $('lText').addEventListener('input', () => S.log && renderLog());
+  $('segPeriod').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if(!b) return; S.period = b.dataset.p;
+    $('segPeriod').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderLog();
+  });
+  $('logList').addEventListener('click', e => { const r = e.target.closest('[data-lid]'); if (r && findTask(r.dataset.lid)) openPanel(r.dataset.lid); });
+
+  /* ---------- 設定（管理者） ---------- */
+  function renderSettings(){
+    const d = S.data; if (!d || !d.members) return;
+    $('setMembers').innerHTML = '<tr><th>名前</th><th>通知メール</th><th>通知</th><th>パスコード</th></tr>' + d.members.map(m =>
+      '<tr data-n="'+esc(m.name)+'"><td>'+esc(m.name)+(m.isAdmin?' <span class="hint">管理者</span>':'')+'</td>' +
+      '<td><input type="text" class="sm-mail" value="'+esc(m.email)+'" placeholder="example@gmail.com"></td>' +
+      '<td><input type="checkbox" class="sm-notify"'+(m.notify?' checked':'')+'></td>' +
+      '<td>'+(m.hasPin?'設定済み':'<span class="hint">未設定</span>') + (m.name!==S.me && m.hasPin ? ' <label class="hint"><input type="checkbox" class="sm-reset">リセット</label>' : '')+'</td></tr>').join('');
+    $('setNotice').value = d.notice || '';
+    $('setOffices').value = (d.offices || []).join('\n');
+    $('setCategories').value = (d.categories || []).join('\n');
+    $('mailState').textContent = d.mailReady ? 'メール通知：有効' : 'メール通知：未設定（送信の仕組みを準備中）';
+  }
+  $('setSave').addEventListener('click', () => {
+    const lines = id => $(id).value.split('\n').map(x => x.trim()).filter(Boolean);
+    const members = Array.from($('setMembers').querySelectorAll('tr[data-n]')).map(tr => ({
+      name: tr.dataset.n, email: tr.querySelector('.sm-mail').value.trim(), notify: tr.querySelector('.sm-notify').checked,
+      resetPin: !!(tr.querySelector('.sm-reset') && tr.querySelector('.sm-reset').checked) }));
+    busy(true);
+    call('saveSettings', { appUrl: location.origin + location.pathname, notice: $('setNotice').value, offices: lines('setOffices'), categories: lines('setCategories'), members: members }).then(d => {
+      S.data = d; S.tasks = d.tasks; setupStatic(); busy(false); toast('設定を保存しました'); renderSettings();
+    }).catch(fail);
+  });
+
+  /* ---------- 更新 ---------- */
+  function refresh(quiet){
+    if (!quiet) busy(true);
+    return call('getTasks').then(t => {
+      S.tasks = t; busy(false); renderAll();
+      if (S.openId && S.panelMode === 'view') renderPanel();
+      if (S.view === 'log') loadLog(true);
+      if (!quiet) toast('最新の状態にしました');
+    }).catch(e => { if (!quiet) fail(e); });
+  }
+  $('refreshBtn').onclick = () => refresh(false);
+  setInterval(() => { if (document.visibilityState === 'visible' && S.data && S.view !== 'settings' && S.view !== 'new' && S.panelMode === 'view' && !$('panel').contains(document.activeElement)) refresh(true); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data) refresh(true); });
+
+  init();
+})();
+</script>
+</body>
+</html>

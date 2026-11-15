@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>総務部 お問い合わせ・ご依頼</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f4e79">
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--ink:#1d2433;--sub:#5d6678;--line:#e1e4ea;--pri:#1f4e79;--pri-soft:#e6eef7;
+    --red:#c0392b;--red-soft:#fdecea;--amb:#b7791f;--amb-soft:#fdf3e1;--grn:#2f7d4a;--grn-soft:#e6f4ea}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+    font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  header{background:var(--pri);color:#fff;padding:16px}
+  header .in{max-width:680px;margin:0 auto}
+  header h1{margin:0;font-size:19px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.85}
+  main{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+  .notice{background:var(--amb-soft);border:1px solid #f3dcae;border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;margin-bottom:14px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;cursor:pointer;font-weight:700;color:var(--sub)}
+  .tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .field{margin-bottom:16px}
+  .field > label,.field > .lb{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .req{display:inline-block;font-size:11px;background:var(--red);color:#fff;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400}
+  .opt{display:inline-block;font-size:11px;background:#e9ecf1;color:var(--sub);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400}
+  .help{font-size:12px;color:var(--sub);margin-top:4px}
+  input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;border:1px solid #cfd5df;border-radius:8px;padding:10px 12px;background:#fff;min-height:46px}
+  textarea{min-height:140px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+  .radios{display:flex;flex-direction:column;gap:8px}
+  .radios label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+  .radios input{width:20px;height:20px;margin:0}
+  .radios label.on{border-color:var(--pri);background:var(--pri-soft)}
+  .btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font-weight:700;font-size:16px;cursor:pointer;background:var(--pri);color:#fff}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.sub{background:#fff;color:var(--pri);border:1px solid var(--pri);margin-top:10px}
+  .err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
+  .done{text-align:center}
+  .done .no{font-size:34px;font-weight:800;letter-spacing:.06em;color:var(--pri);font-family:ui-monospace,Menlo,Consolas,monospace;margin:6px 0}
+  .done .ok{display:inline-block;background:var(--grn-soft);color:var(--grn);border-radius:20px;padding:4px 14px;font-weight:700;font-size:14px}
+  .summary{text-align:left;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px;margin:14px 0;white-space:pre-wrap;word-break:break-word}
+  .st{margin-top:14px;border-radius:10px;padding:14px;background:var(--pri-soft)}
+  .st b{font-size:18px}
+  .hidden{display:none !important}
+  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:20px}
+  .foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>総務部 お問い合わせ・ご依頼</h1>
+  <p>ケイ・ティ・グループ 総務部 共通受付</p>
+</div></header>
+
+<main>
+  <div class="notice" id="notice">読み込み中…</div>
+
+  <div class="tabs">
+    <button class="on" data-t="form">依頼する</button>
+    <button data-t="status">受付状況を確認</button>
+  </div>
+
+  <!-- 依頼フォーム -->
+  <section id="t-form">
+    <div class="card" id="formCard">
+      <div class="field">
+        <label for="office">事業所名<span class="req">必須</span></label>
+        <select id="officeSel" class="hidden"></select>
+        <input type="text" id="office" autocomplete="organization" placeholder="例：花見川事業所">
+      </div>
+      <div class="field">
+        <label for="requester">お名前<span class="req">必須</span></label>
+        <input type="text" id="requester" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="contact">折り返し連絡先<span class="opt">任意</span></label>
+        <input type="tel" id="contact" placeholder="電話番号など">
+      </div>
+      <div class="field">
+        <label for="content">お問い合わせ・ご依頼の内容<span class="req">必須</span></label>
+        <textarea id="content" placeholder="何が・どこで・どうなっているか、必要な物や数量などをできるだけ具体的にご記入ください。"></textarea>
+      </div>
+      <div class="field">
+        <div class="lb">業務への影響<span class="req">必須</span></div>
+        <div class="radios" id="impact">
+          <label><input type="radio" name="impact" value="業務は止まっていない">業務は止まっていない</label>
+          <label><input type="radio" name="impact" value="一部の業務に支障がある">一部の業務に支障がある</label>
+          <label><input type="radio" name="impact" value="業務が止まっている">業務が止まっている</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="due">いつまでに対応が必要ですか<span class="opt">任意</span></label>
+        <input type="date" id="due">
+        <div class="help">急ぎでない場合は空欄で構いません。</div>
+      </div>
+      <button class="btn" id="send">送信する</button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="card done hidden" id="doneCard">
+      <span class="ok">✓ 受け付けました</span>
+      <div style="margin-top:12px;font-size:14px">受付番号</div>
+      <div class="no" id="doneNo"></div>
+      <div class="help">お問い合わせの際は、この受付番号をお伝えください。<br>「受付状況を確認」から進み具合を確認できます。</div>
+      <div class="summary" id="doneSummary"></div>
+      <button class="btn sub" id="again">続けて別の依頼をする</button>
+    </div>
+  </section>
+
+  <!-- 状況確認 -->
+  <section id="t-status" class="hidden">
+    <div class="card">
+      <div class="field">
+        <label for="qid">受付番号</label>
+        <input type="text" id="qid" placeholder="例：S2611-001" autocapitalize="characters">
+      </div>
+      <button class="btn" id="check">確認する</button>
+      <div id="stResult"></div>
+    </div>
+  </section>
+
+  <div class="foot"><a href="./admin/">総務部用</a></div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const SB_URL = 'https://mljluhifrqxsbpoygrzh.supabase.co';
+  const SB_KEY = 'sb_publishable_MImyk2sDueH4jF8oxBmTeA_pw7WQg2x';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function rpc(fn, args){
+    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    });
+    let body = null; try { body = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((body && body.message) || '通信エラーが発生しました。時間をおいてもう一度お試しください。');
+    return body;
+  }
+  const store = { get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } },
+                  set(k,v){ try { localStorage.setItem(k, v); } catch(e){} } };
+
+  // タブ
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('t-form').classList.toggle('hidden', b.dataset.t !== 'form');
+    $('t-status').classList.toggle('hidden', b.dataset.t !== 'status');
+  });
+
+  // ラジオの見た目
+  $('impact').addEventListener('change', () => {
+    $('impact').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  });
+
+  // 案内文・事業所一覧
+  rpc('soumu_public_config').then(cfg => {
+    $('notice').textContent = cfg.notice || '';
+    $('notice').classList.toggle('hidden', !cfg.notice);
+    const offices = cfg.offices || [];
+    if (offices.length) {
+      const sel = $('officeSel');
+      sel.innerHTML = '<option value="">選択してください</option>' + offices.map(o => '<option>' + esc(o) + '</option>').join('') + '<option value="__other">その他（入力する）</option>';
+      sel.classList.remove('hidden');
+      const saved = store.get('soumu_office');
+      if (saved && offices.indexOf(saved) >= 0) { sel.value = saved; $('office').classList.add('hidden'); }
+      else if (saved) { sel.value = '__other'; $('office').value = saved; }
+      else $('office').classList.add('hidden');
+      sel.addEventListener('change', () => {
+        const other = sel.value === '__other';
+        $('office').classList.toggle('hidden', !other);
+        if (other) $('office').focus();
+      });
+    } else {
+      $('office').value = store.get('soumu_office');
+    }
+  }).catch(() => { $('notice').textContent = '受付時間：月水金 9～15時／火木 9～18時（土日祝を除く）'; });
+  $('requester').value = store.get('soumu_requester');
+  $('contact').value = store.get('soumu_contact');
+
+  function officeValue(){
+    const sel = $('officeSel');
+    if (!sel.classList.contains('hidden') && sel.value && sel.value !== '__other') return sel.value;
+    return $('office').value.trim();
+  }
+
+  // 送信
+  $('send').addEventListener('click', () => {
+    const imp = document.querySelector('input[name=impact]:checked');
+    const p = {
+      '事業所': officeValue(), '依頼者': $('requester').value.trim(), '連絡先': $('contact').value.trim(),
+      '内容': $('content').value.trim(), '業務への影響': imp ? imp.value : '', '希望期限': $('due').value
+    };
+    const miss = [];
+    if (!p['事業所']) miss.push('事業所名'); if (!p['依頼者']) miss.push('お名前');
+    if (!p['内容']) miss.push('内容'); if (!p['業務への影響']) miss.push('業務への影響');
+    if (miss.length) { $('err').textContent = miss.join('・') + ' を入力してください'; return; }
+    $('err').textContent = ''; $('send').disabled = true; $('send').textContent = '送信中…';
+    rpc('soumu_submit', { p: p }).then(r => {
+      store.set('soumu_office', p['事業所']); store.set('soumu_requester', p['依頼者']); store.set('soumu_contact', p['連絡先']);
+      $('doneNo').textContent = r.id;
+      $('doneSummary').textContent = p['事業所'] + '／' + p['依頼者'] + '\n' + p['内容'];
+      $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+      $('qid').value = r.id;
+      window.scrollTo(0, 0);
+    }).catch(e => { $('err').textContent = e.message; })
+      .finally(() => { $('send').disabled = false; $('send').textContent = '送信する'; });
+  });
+  $('again').addEventListener('click', () => {
+    $('content').value = ''; $('due').value = '';
+    document.querySelectorAll('input[name=impact]').forEach(r => r.checked = false);
+    $('impact').querySelectorAll('label').forEach(l => l.classList.remove('on'));
+    $('doneCard').classList.add('hidden'); $('formCard').classList.remove('hidden');
+  });
+
+  // 状況確認
+  const MEAN = {
+    '未振り分け': '総務部で受け付けました。担当者を決めています。',
+    '引継確認待ち': '担当者へ引き継いでいます。',
+    '対応中': '担当者が対応しています。',
+    '回答待ち': '関係先からの回答を待っています。',
+    '完了': '対応が完了しました。'
+  };
+  $('check').addEventListener('click', () => {
+    const id = $('qid').value.trim().toUpperCase();
+    if (!id) return;
+    $('stResult').innerHTML = '<div class="st">確認中…</div>';
+    rpc('soumu_status', { p_id: id }).then(r => {
+      if (r.notFound) { $('stResult').innerHTML = '<div class="st">受付番号 ' + esc(id) + ' は見つかりませんでした。番号をご確認ください。</div>'; return; }
+      $('stResult').innerHTML = '<div class="st"><div>受付番号 ' + esc(r.id) + '（' + esc(r.office) + '）</div>' +
+        '<b>' + esc(r.status) + '</b><div>' + esc(MEAN[r.status] || '') + '</div>' +
+        '<div class="help">受付 ' + esc(r.received) + '／最終更新 ' + esc(r.updated) + '</div></div>';
+    }).catch(e => { $('stResult').innerHTML = '<div class="st">' + esc(e.message) + '</div>'; });
+  });
+  $('qid').addEventListener('keydown', e => { if (e.key === 'Enter') $('check').click(); });
+})();
+</script>
+</body>
+</html>
