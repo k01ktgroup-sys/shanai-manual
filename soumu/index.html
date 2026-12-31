@@ -5,125 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>総務部 お問い合わせ・ご依頼</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1f4e79">
+<meta name="theme-color" content="#007237">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@500;600;700&display=swap">
 <style>
-  :root{--bg:#f4f5f7;--card:#fff;--ink:#1d2433;--sub:#5d6678;--line:#e1e4ea;--pri:#1f4e79;--pri-soft:#e6eef7;
-    --red:#c0392b;--red-soft:#fdecea;--amb:#b7791f;--amb-soft:#fdf3e1;--grn:#2f7d4a;--grn-soft:#e6f4ea}
+  :root{--bg:#fffbe8;--card:#fff;--soft:#fbf3d9;--line:#eadfc0;--ink:#231815;--sub:#6e625c;
+    --green:#007237;--green-soft:#e3f1e8;--red:#e2470e;--red-soft:#fde8dd;--bad:#b4231b;--bad-soft:#fde3e0;--busy:#9a5200;--busy-soft:#fff1c7;--r:16px;
+    --mono:"Outfit","Noto Sans JP",sans-serif}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
-    font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+    font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%}
   button,input,select,textarea{font:inherit;color:inherit}
-  header{background:var(--pri);color:#fff;padding:16px}
-  header .in{max-width:680px;margin:0 auto}
-  header h1{margin:0;font-size:19px}
-  header p{margin:2px 0 0;font-size:13px;opacity:.85}
-  main{max-width:680px;margin:0 auto;padding:14px 14px 40px}
-  .notice{background:var(--amb-soft);border:1px solid #f3dcae;border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;margin-bottom:14px}
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;cursor:pointer;font-weight:700;color:var(--sub)}
-  .tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .field{margin-bottom:16px}
-  .field > label,.field > .lb{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
-  .req{display:inline-block;font-size:11px;background:var(--red);color:#fff;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400}
-  .opt{display:inline-block;font-size:11px;background:#e9ecf1;color:var(--sub);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400}
-  .help{font-size:12px;color:var(--sub);margin-top:4px}
-  input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;border:1px solid #cfd5df;border-radius:8px;padding:10px 12px;background:#fff;min-height:46px}
-  textarea{min-height:140px;resize:vertical}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
-  .radios{display:flex;flex-direction:column;gap:8px}
-  .radios label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
-  .radios input{width:20px;height:20px;margin:0}
-  .radios label.on{border-color:var(--pri);background:var(--pri-soft)}
-  .btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font-weight:700;font-size:16px;cursor:pointer;background:var(--pri);color:#fff}
-  .btn:disabled{opacity:.6;cursor:default}
-  .btn.sub{background:#fff;color:var(--pri);border:1px solid var(--pri);margin-top:10px}
-  .err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
+  [hidden]{display:none !important}
+  :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  .stripe{display:grid;grid-template-columns:3fr 1fr 4fr 2fr 1.5fr;height:6px}
+  .stripe i:nth-child(1){background:#f9be00}.stripe i:nth-child(2){background:#007237}.stripe i:nth-child(3){background:#e2470e}.stripe i:nth-child(4){background:#ed7700}.stripe i:nth-child(5){background:#64b6d6}
+  header .in{max-width:680px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  header img{height:34px;width:auto;flex:none}
+  header h1{margin:0;font-size:18px;line-height:1.35}
+  main{max-width:680px;margin:0 auto;padding:16px 14px 48px}
+  .notice{background:var(--busy-soft);border-radius:var(--r);padding:12px 16px;font-size:15px;white-space:pre-wrap;margin-bottom:14px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:50px;cursor:pointer;font-weight:700;color:var(--sub)}
+  .tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 12px;line-height:1.4;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";flex:none;width:8px;height:1.1em;border-radius:9px;background:#ed7700}
+  .field{margin-bottom:18px}.field:last-child{margin-bottom:0}
+  .field>label,.lb{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+  .req,.opt{display:inline-block;font-size:12px;border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:2px;font-weight:500;line-height:1.7}
+  .req{background:var(--red);color:#fff}.opt{background:#efe9e2;color:var(--sub)}
+  .help{font-size:14px;color:var(--sub);margin-top:4px}
+  input[type=text],input[type=tel],input[type=number],input[type=month],input[type=password],select,textarea{
+    width:100%;min-height:52px;border:1.5px solid #cfc3a2;border-radius:12px;padding:10px 12px;background:#fff;font-size:17px}
+  textarea{min-height:130px;resize:vertical}
+  .kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kinds button{border:2px solid var(--line);background:#fff;border-radius:var(--r);padding:12px 8px;min-height:88px;cursor:pointer;font-weight:700;font-size:16px;line-height:1.35}
+  .kinds button .ic{display:block;font-size:28px;line-height:1.3}
+  .kinds button.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .kinds button:last-child:nth-child(odd){grid-column:1/-1;min-height:64px}
+  .kinds button:last-child .ic{display:inline;font-size:22px;margin-right:6px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pills button{flex:1 1 auto;border:2px solid var(--line);background:#fff;border-radius:999px;min-height:50px;padding:8px 18px;cursor:pointer;font-weight:700}
+  .pills button.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .pills button.on.hot{border-color:var(--red);background:var(--red-soft);color:#b8380a}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer;padding:10px 18px}
+  .btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;min-height:60px;box-shadow:0 3px 0 #b8380a}
+  .btn.pri:active{transform:translateY(2px);box-shadow:none}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .err{color:var(--bad);font-weight:700;margin-top:10px}
+  .err:empty{display:none}
+  .line{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px;margin-bottom:10px}
+  .line .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid2 .wide{grid-column:1/-1}
+  .mini{display:block;font-size:14px;color:var(--sub);margin-bottom:2px}
+  .x{border:0;background:none;color:var(--bad);font-weight:700;cursor:pointer;min-height:44px;padding:0 8px}
+  .unit{display:flex;align-items:center;gap:6px}.unit span{flex:none;font-size:15px}
+  .photo-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .drop{border:2px dashed #cfc3a2;border-radius:var(--r);background:var(--soft);padding:20px 14px;text-align:center;font-size:15px;color:var(--sub)}
+  .drop .btn{width:auto;display:inline-flex;margin-top:8px;color:var(--ink)}
+  body.dragging .drop{border-color:var(--green);background:var(--green-soft)}
+  .only-touch{display:none}
+  @media (pointer:coarse){.only-touch{display:block}.only-pc{display:none}}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+  .thumbs:empty{display:none}
+  .th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .th .pdf{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;padding:4px;text-align:center;word-break:break-all;overflow:hidden}
+  .th button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:rgba(35,24,21,.75);color:#fff;border-radius:0 0 0 14px;font-size:20px;cursor:pointer}
   .done{text-align:center}
-  .done .no{font-size:34px;font-weight:800;letter-spacing:.06em;color:var(--pri);font-family:ui-monospace,Menlo,Consolas,monospace;margin:6px 0}
-  .done .ok{display:inline-block;background:var(--grn-soft);color:var(--grn);border-radius:20px;padding:4px 14px;font-weight:700;font-size:14px}
-  .summary{text-align:left;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px;margin:14px 0;white-space:pre-wrap;word-break:break-word}
-  .st{margin-top:14px;border-radius:10px;padding:14px;background:var(--pri-soft)}
-  .st b{font-size:18px}
-  .hidden{display:none !important}
-  .foot{font-size:12px;color:var(--sub);text-align:center;margin-top:20px}
-  .foot a{color:var(--sub)}
+  .done .ok{display:inline-block;background:var(--green-soft);color:var(--green);border-radius:999px;padding:6px 18px;font-weight:700}
+  .done .no{font-family:var(--mono);font-size:36px;font-weight:700;letter-spacing:.03em;line-height:1.3}
+  .summary{text-align:left;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0;white-space:pre-wrap;word-break:break-word}
+  .photo-state{border-radius:12px;padding:12px 14px;margin:14px 0;background:var(--green-soft);font-weight:700}
+  .photo-state.bad{background:var(--bad-soft);color:var(--bad)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+  .steps div{text-align:center;padding:10px 4px;border-radius:12px;background:#efe9e2;color:var(--sub);font-weight:700}
+  .steps div.on{background:var(--green);color:#fff}.steps div.hold{background:#f9be00;color:var(--ink)}
+  .foot{font-size:14px;text-align:center;margin-top:20px}.foot a{color:var(--sub);display:inline-block;padding:8px}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1>総務部 お問い合わせ・ご依頼</h1>
-  <p>ケイ・ティ・グループ 総務部 共通受付</p>
-</div></header>
+<header>
+  <div class="stripe"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="in"><img src="../assets/kt-logo.svg" alt="ケイ・ティ・グループ"><h1>総務部への<br>お問い合わせ・ご依頼</h1></div>
+</header>
 
 <main>
-  <div class="notice" id="notice">読み込み中…</div>
-
-  <div class="tabs">
-    <button class="on" data-t="form">依頼する</button>
-    <button data-t="status">受付状況を確認</button>
+  <div class="notice" id="notice" hidden></div>
+  <div class="tabs" id="tabs">
+    <button type="button" class="on" data-t="form">✏️ 送る</button>
+    <button type="button" data-t="status">🔍 状況を見る</button>
   </div>
 
-  <!-- 依頼フォーム -->
   <section id="t-form">
-    <div class="card" id="formCard">
-      <div class="field">
-        <label for="office">事業所名<span class="req">必須</span></label>
-        <select id="officeSel" class="hidden"></select>
-        <input type="text" id="office" autocomplete="organization" placeholder="例：花見川事業所">
+    <div class="card" id="passCard" hidden>
+      <h2>はじめに「合言葉」を入れてください</h2>
+      <p class="help" style="margin:0 0 12px">総務部からお知らせした合言葉です。このスマホ・パソコンで入れるのは、最初の1回だけです。</p>
+      <form id="passForm">
+        <div class="field"><label for="pass">合言葉</label><input type="text" id="pass" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <button class="btn green" id="passBtn">次へ進む</button>
+        <div class="err" id="passErr" role="alert"></div>
+      </form>
+    </div>
+    <div class="card" id="stopCard" hidden></div>
+
+    <form id="form" hidden novalidate>
+      <div class="card">
+        <h2>ご用件を選んでください</h2>
+        <div class="kinds" id="kinds"></div>
       </div>
-      <div class="field">
-        <label for="requester">お名前<span class="req">必須</span></label>
-        <input type="text" id="requester" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="contact">折り返し連絡先<span class="opt">任意</span></label>
-        <input type="tel" id="contact" placeholder="電話番号など">
-      </div>
-      <div class="field">
-        <label for="content">お問い合わせ・ご依頼の内容<span class="req">必須</span></label>
-        <textarea id="content" placeholder="何が・どこで・どうなっているか、必要な物や数量などをできるだけ具体的にご記入ください。"></textarea>
-      </div>
-      <div class="field">
-        <div class="lb">業務への影響<span class="req">必須</span></div>
-        <div class="radios" id="impact">
-          <label><input type="radio" name="impact" value="業務は止まっていない">業務は止まっていない</label>
-          <label><input type="radio" name="impact" value="一部の業務に支障がある">一部の業務に支障がある</label>
-          <label><input type="radio" name="impact" value="業務が止まっている">業務が止まっている</label>
+      <div id="rest" hidden>
+        <div class="card"><h2 id="detailTitle"></h2><div id="detail"></div></div>
+        <div class="card">
+          <h2>写真<span class="opt">なくてもOK</span></h2>
+          <div class="only-touch"><div class="photo-btns">
+            <button type="button" class="btn" id="bCam">📷 写真を撮る</button>
+            <button type="button" class="btn" id="bAlb">🖼️ 写真を選ぶ</button>
+          </div></div>
+          <div class="only-pc"><div class="drop">ここに写真やPDFを置く（ドラッグ）か、<br>画面の写しを <b>Ctrl＋V</b> で貼り付けられます<br><button type="button" class="btn" id="bFile">📁 ファイルを選ぶ</button></div></div>
+          <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="fAlb" accept="image/*,application/pdf" multiple hidden>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="help" id="photoHelp">5枚まで。利用者さんの名前や顔が写らないようにしてください。</div>
+          <div class="err" id="photoErr" role="alert"></div>
         </div>
+        <div class="card">
+          <h2>あなたについて</h2>
+          <div class="field"><label for="office">事業所<span class="req">必須</span></label><select id="office"></select></div>
+          <div class="field"><label for="staff">お名前<span class="req">必須</span></label><select id="staff" disabled></select>
+            <input type="text" id="staffFree" placeholder="お名前を入力" maxlength="40" style="margin-top:8px" aria-label="お名前を入力" hidden></div>
+          <div class="field"><label for="contact">連絡先<span class="opt">なくてもOK</span></label><input type="tel" id="contact" placeholder="折り返しの電話番号" maxlength="60" autocomplete="tel"></div>
+          <div class="field"><div class="lb">急ぎますか？</div>
+            <div class="pills" id="urg"><button type="button" class="on" data-v="通常">いいえ（通常）</button><button type="button" class="hot" data-v="急ぎ">はい（急ぎ）</button></div></div>
+        </div>
+        <button class="btn pri" id="send">📨 総務部へ送る</button>
+        <div class="err" id="err" role="alert"></div>
       </div>
-      <div class="field">
-        <label for="due">いつまでに対応が必要ですか<span class="opt">任意</span></label>
-        <input type="date" id="due">
-        <div class="help">急ぎでない場合は空欄で構いません。</div>
-      </div>
-      <button class="btn" id="send">送信する</button>
-      <div class="err" id="err"></div>
-    </div>
+    </form>
 
-    <div class="card done hidden" id="doneCard">
+    <div class="card done" id="doneCard" hidden>
       <span class="ok">✓ 受け付けました</span>
-      <div style="margin-top:12px;font-size:14px">受付番号</div>
+      <div style="margin-top:14px">受付番号</div>
       <div class="no" id="doneNo"></div>
-      <div class="help">お問い合わせの際は、この受付番号をお伝えください。<br>「受付状況を確認」から進み具合を確認できます。</div>
+      <div class="help">「状況を見る」にこの番号を入れると、進み具合がわかります。</div>
+      <div class="photo-state" id="photoState" role="status" hidden></div>
+      <button type="button" class="btn green" id="retry" hidden>写真をもう一度送る</button>
       <div class="summary" id="doneSummary"></div>
-      <button class="btn sub" id="again">続けて別の依頼をする</button>
+      <button type="button" class="btn" id="again">続けて別の用件を送る</button>
     </div>
   </section>
 
-  <!-- 状況確認 -->
-  <section id="t-status" class="hidden">
-    <div class="card">
-      <div class="field">
-        <label for="qid">受付番号</label>
-        <input type="text" id="qid" placeholder="例：S2611-001" autocapitalize="characters">
-      </div>
-      <button class="btn" id="check">確認する</button>
-      <div id="stResult"></div>
-    </div>
+  <section id="t-status" hidden>
+    <form class="card" id="stForm">
+      <div class="field"><label for="qid">受付番号</label><input type="text" id="qid" placeholder="例：S2701-001" autocapitalize="characters" autocomplete="off"></div>
+      <button class="btn green">確認する</button>
+      <div id="stResult" role="status"></div>
+    </form>
   </section>
-
   <div class="foot"><a href="./admin/">総務部用</a></div>
 </main>
 
@@ -134,112 +177,238 @@
   const SB_KEY = 'sb_publishable_MImyk2sDueH4jF8oxBmTeA_pw7WQg2x';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NET = '通信できませんでした。電波を確認して、もう一度お試しください。';
   async function rpc(fn, args){
-    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
-      method: 'POST',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(args || {})
-    });
-    let body = null; try { body = await res.json(); } catch (e) {}
-    if (!res.ok) throw new Error((body && body.message) || '通信エラーが発生しました。時間をおいてもう一度お試しください。');
+    let res, body = null;
+    try { res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST',
+      headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args || {}) }); }
+    catch (e) { throw new Error(NET); }
+    try { body = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((body && body.message) || NET);
+    if (body && body.error) { const e = new Error(body.error); e.needPass = !!body.needPass; throw e; }
     return body;
   }
   const store = { get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } },
                   set(k,v){ try { localStorage.setItem(k, v); } catch(e){} } };
+  let KEY = store.get('soumu_key'), CFG = null, kind = '', staff = [], photos = [], lastSend = null;
 
-  // タブ
-  document.querySelector('.tabs').addEventListener('click', e => {
-    const b = e.target.closest('[data-t]'); if (!b) return;
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    $('t-form').classList.toggle('hidden', b.dataset.t !== 'form');
-    $('t-status').classList.toggle('hidden', b.dataset.t !== 'status');
+  /* ---------- 最初の読み込み・合言葉 ---------- */
+  function only(id){ ['passCard','stopCard','form','doneCard'].forEach(x => $(x).hidden = x !== id); }
+  function stop(msg){ only('stopCard'); $('stopCard').textContent = msg; }
+  function askPass(){ KEY = ''; store.set('soumu_key', ''); only('passCard'); }
+  rpc('soumu_public_config').then(c => {
+    $('notice').textContent = c.notice || ''; $('notice').hidden = !c.notice;
+    if (!c.ready) return stop('ただいま準備中です。お急ぎの方は、総務部へお電話ください。');
+    if (KEY) load(); else askPass();
+  }).catch(e => stop(e.message));
+  function load(){
+    return rpc('soumu_form_data', { p_key: KEY }).then(d => {
+      CFG = d; only('form');
+      $('office').innerHTML = '<option value="">選んでください</option>' + d.offices.map(o => '<option value="'+o.id+'">'+esc(o.name)+'</option>').join('');
+      const o = store.get('soumu_office_id');
+      if (d.offices.some(x => String(x.id) === o)) { $('office').value = o; loadStaff(store.get('soumu_staff_id')); } else loadStaff('');
+    }).catch(e => { if (e.needPass) askPass(); else stop(e.message); });
+  }
+  $('passForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('pass').value.trim(); if (!v) return;
+    $('passBtn').disabled = true; $('passErr').textContent = '';
+    rpc('soumu_form_open', { p_pass: v }).then(r => {
+      KEY = r.key; store.set('soumu_key', KEY); $('pass').value = '';
+      if (CFG) { only('form'); return loadStaff($('staff').value); } // 入力の途中で合言葉が変わったときは、入力を残す
+      return load();
+    }).catch(e => $('passErr').textContent = e.message).finally(() => $('passBtn').disabled = false);
   });
-
-  // ラジオの見た目
-  $('impact').addEventListener('change', () => {
-    $('impact').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
-  });
-
-  // 案内文・事業所一覧
-  rpc('soumu_public_config').then(cfg => {
-    $('notice').textContent = cfg.notice || '';
-    $('notice').classList.toggle('hidden', !cfg.notice);
-    const offices = cfg.offices || [];
-    if (offices.length) {
-      const sel = $('officeSel');
-      sel.innerHTML = '<option value="">選択してください</option>' + offices.map(o => '<option>' + esc(o) + '</option>').join('') + '<option value="__other">その他（入力する）</option>';
-      sel.classList.remove('hidden');
-      const saved = store.get('soumu_office');
-      if (saved && offices.indexOf(saved) >= 0) { sel.value = saved; $('office').classList.add('hidden'); }
-      else if (saved) { sel.value = '__other'; $('office').value = saved; }
-      else $('office').classList.add('hidden');
-      sel.addEventListener('change', () => {
-        const other = sel.value === '__other';
-        $('office').classList.toggle('hidden', !other);
-        if (other) $('office').focus();
-      });
-    } else {
-      $('office').value = store.get('soumu_office');
-    }
-  }).catch(() => { $('notice').textContent = '受付時間：月水金 9～15時／火木 9～18時（土日祝を除く）'; });
-  $('requester').value = store.get('soumu_requester');
   $('contact').value = store.get('soumu_contact');
 
-  function officeValue(){
-    const sel = $('officeSel');
-    if (!sel.classList.contains('hidden') && sel.value && sel.value !== '__other') return sel.value;
-    return $('office').value.trim();
+  /* ---------- 事業所と名前 ---------- */
+  function staffOptions(){ return '<option value="">選んでください</option>' + staff.map(s => '<option value="'+s.id+'">'+esc(s.name)+'</option>').join('') + '<option value="free">一覧に名前がない</option>'; }
+  let staffReq = 0;
+  function loadStaff(keep){
+    const o = $('office').value, my = ++staffReq, sel = $('staff');
+    staff = []; sel.disabled = true; $('staffFree').hidden = true;
+    sel.innerHTML = '<option value="">' + (o ? '読み込み中…' : '先に事業所を選んでください') + '</option>';
+    if (!o) { fillTarget(); return Promise.resolve(); }
+    return rpc('soumu_form_staff', { p_key: KEY, p_office: +o }).then(r => {
+      if (my !== staffReq) return;
+      staff = r.staff; sel.innerHTML = staffOptions(); sel.disabled = false;
+      if (keep && (keep === 'free' || staff.some(s => String(s.id) === String(keep)))) sel.value = keep;
+      $('staffFree').hidden = sel.value !== 'free'; fillTarget();
+    }).catch(e => { if (my !== staffReq) return; if (e.needPass) return askPass();
+      sel.innerHTML = '<option value="">読み込めませんでした。事業所を選び直してください</option>'; });
+  }
+  $('office').addEventListener('change', () => loadStaff(''));
+  $('staff').addEventListener('change', () => { const f = $('staff').value === 'free'; $('staffFree').hidden = !f; if (f) $('staffFree').focus(); });
+
+  /* ---------- 用件 ---------- */
+  const KINDS = [['不具合','🔧','こわれた・<br>動かない'],['ユニフォーム','👕','ユニフォーム'],['防災備品','🧯','防災備品の<br>棚卸報告'],['名刺','📇','名刺'],['その他','💬','その他']];
+  $('kinds').innerHTML = KINDS.map(k => '<button type="button" data-k="'+k[0]+'" aria-pressed="false"><span class="ic">'+k[1]+'</span>'+k[2]+'</button>').join('');
+  $('kinds').addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b || b.dataset.k === kind) return;
+    kind = b.dataset.k; markKind(); drawDetail(); $('rest').hidden = false; $('err').textContent = '';
+    $('detailTitle').scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+  function markKind(){ $('kinds').querySelectorAll('button').forEach(x => { const on = x.dataset.k === kind; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }
+  const F = (label, inner, req) => '<div class="field"><div class="lb">'+label+(req ? '<span class="req">必須</span>' : '<span class="opt">なくてもOK</span>')+'</div>'+inner+'</div>';
+  const pills = (id, list) => '<div class="pills" id="'+id+'">' + list.map(v => '<button type="button" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('') + '</div>';
+  const pv = id => { const b = $(id) && $(id).querySelector('.on'); return b ? b.dataset.v : ''; };
+  const opts = (list, first) => '<option value="">'+first+'</option>' + list.map(v => '<option>'+esc(v)+'</option>').join('');
+  function drawDetail(){
+    const T = { '不具合':'どんな不具合ですか', 'ユニフォーム':'必要なユニフォーム', '防災備品':'防災備品の数と期限', '名刺':'名刺について', 'その他':'お問い合わせの内容' };
+    $('detailTitle').textContent = T[kind];
+    const memo = F('そのほか伝えたいこと', '<textarea id="d_memo" maxlength="1000" style="min-height:80px" aria-label="そのほか伝えたいこと"></textarea>');
+    let h = '';
+    if (kind === '不具合') h = F('何の不具合ですか', pills('d_cat', ['スマホ','PC','社用車','OA機器','その他']), true) +
+      F('どんな様子ですか', '<textarea id="d_sym" maxlength="3000" aria-label="どんな様子ですか" placeholder="例：朝から電源が入らない。充電しても変わらない"></textarea>', true) +
+      F('どれですか', '<input type="text" id="d_tgt" maxlength="200" aria-label="どれですか" placeholder="わかる範囲で"><div class="help" id="d_tgtHelp">例：電話番号・PC名・車のナンバー</div>');
+    if (kind === 'ユニフォーム') h = F('理由', pills('d_why', ['入社','交換','追加']), true) + '<div id="d_rows"></div><button type="button" class="btn" id="d_add">＋ 品目を追加</button><div style="height:18px"></div>' + memo;
+    if (kind === '防災備品') h = '<p class="help" style="margin:0 0 12px">数えたものだけ入れてください。数えていないものは空のままで大丈夫です。</p><div id="d_rows"></div>' + memo;
+    if (kind === '名刺') h = F('だれの名刺ですか', '<select id="d_who" aria-label="だれの名刺ですか"></select><input type="text" id="d_whoFree" maxlength="60" placeholder="お名前を入力" aria-label="名刺の方のお名前" style="margin-top:8px" hidden>', true) +
+      F('枚数', pills('d_num', ['100','200','300']) + '<div class="unit" style="margin-top:8px"><input type="number" id="d_numFree" inputmode="numeric" min="1" max="99999" placeholder="ほかの枚数" aria-label="ほかの枚数"><span>枚</span></div>', true) + memo;
+    if (kind === 'その他') h = F('内容', '<textarea id="d_text" maxlength="3000" aria-label="内容" placeholder="何が・どこで・どうなっているか、必要な物や数など"></textarea>', true);
+    $('detail').innerHTML = h;
+    if (kind === 'ユニフォーム') addUni();
+    if (kind === '防災備品') $('d_rows').innerHTML = CFG.bousaiItems.map((it, i) => '<div class="line" data-i="'+i+'"><div class="top">'+esc(it.name)+'</div><div class="bl">'+bousaiRow(it)+'</div><button type="button" class="x" data-more="'+i+'" style="color:var(--green)">＋ 期限がちがう分を追加</button></div>').join('');
+    if (kind === '名刺') fillTarget();
+  }
+  function bousaiRow(it){ return '<div class="grid2 b"><div><label><span class="mini">数量</span><span class="unit"><input type="number" class="q" inputmode="numeric" min="0" max="999999"><span>'+esc(it.unit || '')+'</span></span></label></div><div><label><span class="mini">期限（年と月）</span><input type="month" class="l" placeholder="2027-05"></label></div></div>'; }
+  function addUni(){
+    const u = CFG.uniform || {}, d = document.createElement('div'); d.className = 'line u';
+    d.innerHTML = '<div class="top"><span class="n"></span><button type="button" class="x" data-del>けす</button></div><div class="grid2">' +
+      '<label class="wide"><span class="mini">品目</span><select class="i">'+opts(u.items || [], '選んでください')+'<option value="__">その他（入力する）</option></select><input type="text" class="ifree" maxlength="60" placeholder="品目を入力" style="margin-top:8px" hidden></label>' +
+      '<label><span class="mini">カラー</span><select class="c">'+opts(u.colors || [], 'わからない')+'</select></label>' +
+      '<label><span class="mini">サイズ</span><select class="s">'+opts(u.sizes || [], 'わからない')+'</select></label>' +
+      '<label class="wide"><span class="mini">数量</span><span class="unit"><input type="number" class="q" inputmode="numeric" min="1" max="999" value="1"><span>枚</span></span></label></div>';
+    $('d_rows').appendChild(d); numberUni();
+  }
+  function numberUni(){ const L = $('d_rows').querySelectorAll('.u'); L.forEach((x, i) => { x.querySelector('.n').textContent = (i + 1) + 'つめ'; x.querySelector('[data-del]').hidden = L.length < 2; }); }
+  function fillTarget(){ const s = $('d_who'); if (!s) return; const v = s.value; s.innerHTML = $('office').value ? staffOptions() : '<option value="">選んでください</option><option value="free">名前を入力する</option>'; s.value = v; if (s.selectedIndex < 0) s.value = ''; $('d_whoFree').hidden = s.value !== 'free'; }
+  $('detail').addEventListener('click', e => {
+    const p = e.target.closest('.pills button'), t = e.target;
+    if (p) { p.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === p)); if (p.parentElement.id === 'd_num') $('d_numFree').value = '';
+      if (p.parentElement.id === 'd_cat') $('d_tgtHelp').textContent = ({ 'スマホ':'例：電話番号', 'PC':'例：PC名・使っている人', '社用車':'例：車のナンバー', 'OA機器':'例：2階の複合機' })[p.dataset.v] || '例：物の名前・場所'; }
+    if (t.id === 'd_add') addUni();
+    if (t.dataset.more) t.parentElement.querySelector('.bl').insertAdjacentHTML('beforeend', '<div style="height:8px"></div>' + bousaiRow(CFG.bousaiItems[+t.dataset.more]));
+    if ('del' in t.dataset) { t.closest('.u').remove(); numberUni(); }
+  });
+  $('detail').addEventListener('input', e => { if (e.target.id === 'd_numFree' && e.target.value) $('d_num').querySelectorAll('.on').forEach(x => x.classList.remove('on')); });
+  $('detail').addEventListener('change', e => {
+    if (e.target.id === 'd_who') $('d_whoFree').hidden = e.target.value !== 'free';
+    if (e.target.classList.contains('i')) e.target.parentElement.querySelector('.ifree').hidden = e.target.value !== '__';
+  });
+  $('urg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('urg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+
+  /* ---------- 入力をまとめる（足りないときは理由を投げる） ---------- */
+  function details(){
+    const v = id => $(id) ? $(id).value.trim() : '', need = (ok, msg) => { if (!ok) throw new Error(msg); }, d = {};
+    if (kind === '不具合') { d['分類'] = pv('d_cat'); d['症状'] = v('d_sym'); d['対象'] = v('d_tgt'); need(d['分類'], '何の不具合か選んでください'); need(d['症状'], 'どんな様子か書いてください'); }
+    if (kind === 'ユニフォーム') { d['理由'] = pv('d_why'); need(d['理由'], '理由（入社・交換・追加）を選んでください');
+      d['明細'] = Array.from($('d_rows').querySelectorAll('.u')).map((x, i) => { const g = c => x.querySelector(c).value.trim(); const item = g('.i') === '__' ? g('.ifree') : g('.i');
+        need(item, (i + 1) + 'つめの品目を選んでください'); need(/^[1-9]\d{0,2}$/.test(g('.q')), (i + 1) + 'つめの数量を入れてください'); return { '品目':item, 'カラー':g('.c'), 'サイズ':g('.s'), '数量':g('.q') }; }); }
+    if (kind === '防災備品') { d['明細'] = [];
+      $('d_rows').querySelectorAll('.line').forEach(x => { const it = CFG.bousaiItems[+x.dataset.i]; x.querySelectorAll('.b').forEach(r => { const q = r.querySelector('.q').value.trim(), l = r.querySelector('.l').value.trim();
+        if (q === '') { need(!l && !r.querySelector('.q').validity.badInput, it.name + 'の数量を入れてください'); return; }
+        need(/^\d{1,6}$/.test(q), it.name + 'の数量は、0以上の数字で入れてください'); d['明細'].push({ '品目':it.name, '単位':it.unit || '', '数量':q, '期限':l }); }); });
+      need(d['明細'].length, '数量を1つ以上入れてください'); }
+    if (kind === '名刺') { const w = $('d_who'); d['対象者'] = w.value === 'free' ? v('d_whoFree') : (w.value ? w.selectedOptions[0].textContent : ''); d['枚数'] = v('d_numFree') || pv('d_num');
+      need(d['対象者'], 'だれの名刺か選んでください'); need(/^[1-9]\d{0,4}$/.test(d['枚数']), '枚数を入れてください'); }
+    if (kind === 'その他') { d['内容'] = v('d_text'); need(d['内容'], '内容を書いてください'); }
+    if (v('d_memo')) d['備考'] = v('d_memo');
+    return d;
   }
 
-  // 送信
-  $('send').addEventListener('click', () => {
-    const imp = document.querySelector('input[name=impact]:checked');
-    const p = {
-      '事業所': officeValue(), '依頼者': $('requester').value.trim(), '連絡先': $('contact').value.trim(),
-      '内容': $('content').value.trim(), '業務への影響': imp ? imp.value : '', '希望期限': $('due').value
-    };
-    const miss = [];
-    if (!p['事業所']) miss.push('事業所名'); if (!p['依頼者']) miss.push('お名前');
-    if (!p['内容']) miss.push('内容'); if (!p['業務への影響']) miss.push('業務への影響');
-    if (miss.length) { $('err').textContent = miss.join('・') + ' を入力してください'; return; }
-    $('err').textContent = ''; $('send').disabled = true; $('send').textContent = '送信中…';
-    rpc('soumu_submit', { p: p }).then(r => {
-      store.set('soumu_office', p['事業所']); store.set('soumu_requester', p['依頼者']); store.set('soumu_contact', p['連絡先']);
-      $('doneNo').textContent = r.id;
-      $('doneSummary').textContent = p['事業所'] + '／' + p['依頼者'] + '\n' + p['内容'];
-      $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
-      $('qid').value = r.id;
-      window.scrollTo(0, 0);
-    }).catch(e => { $('err').textContent = e.message; })
-      .finally(() => { $('send').disabled = false; $('send').textContent = '送信する'; });
-  });
-  $('again').addEventListener('click', () => {
-    $('content').value = ''; $('due').value = '';
-    document.querySelectorAll('input[name=impact]').forEach(r => r.checked = false);
-    $('impact').querySelectorAll('label').forEach(l => l.classList.remove('on'));
-    $('doneCard').classList.add('hidden'); $('formCard').classList.remove('hidden');
-  });
+  /* ---------- 写真 ---------- */
+  const MAX = 5, PDF_MAX = 5 * 1024 * 1024;
+  let adding = 0;
+  $('bCam').onclick = () => $('fCam').click(); $('bAlb').onclick = $('bFile').onclick = () => $('fAlb').click();
+  ['fCam','fAlb'].forEach(id => $(id).addEventListener('change', e => { const l = Array.from(e.target.files); e.target.value = ''; addFiles(l); }));
+  const canAdd = () => !$('form').hidden && !$('rest').hidden && !$('t-form').hidden && !$('send').disabled;
+  document.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) { e.preventDefault(); if (canAdd()) document.body.classList.add('dragging'); } });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+  document.addEventListener('drop', e => { document.body.classList.remove('dragging'); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); if (canAdd()) addFiles(Array.from(e.dataTransfer.files)); } });
+  document.addEventListener('paste', e => { const l = Array.from((e.clipboardData && e.clipboardData.files) || []); if (l.length && canAdd()) { e.preventDefault(); addFiles(l); } });
+  async function addFiles(list){
+    const err = []; $('photoErr').textContent = ''; adding++; $('send').disabled = true; $('photoHelp').textContent = '写真を準備しています…';
+    for (const f of list) {
+      if (photos.length >= MAX) { err.push('写真は5枚までです。'); break; }
+      try {
+        if (f.type === 'application/pdf') { if (f.size > PDF_MAX) throw new Error('「' + f.name + '」は大きすぎます（PDFは5MBまで）。'); photos.push({ blob:f, name:f.name, pdf:true }); }
+        else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) { const b = await shrink(f); photos.push({ blob:b, url:URL.createObjectURL(b) }); }
+        else throw new Error('「' + f.name + '」は送れません。写真かPDFを選んでください。');
+      } catch (e) { err.push(e.message); }
+    }
+    adding--; if (!adding) { $('send').disabled = false; $('photoHelp').textContent = '5枚まで。利用者さんの名前や顔が写らないようにしてください。'; }
+    $('photoErr').textContent = err.join(' '); drawThumbs();
+  }
+  async function shrink(f){ // 長い辺を1600pxに。300KBを超えたら画質、それでも大きければ大きさを下げる
+    let img; try { img = await createImageBitmap(f, { imageOrientation:'from-image' }); } catch (e) { throw new Error('「' + f.name + '」は開けませんでした。別の写真を選ぶか、画面の写しを撮って送ってください。'); }
+    let side = 1600, blob = null;
+    for (let t = 0; t < 3; t++, side = Math.round(side * .8)) {
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      for (const q of [.82, .7, .58, .48]) { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); if (blob && blob.size <= 300 * 1024) { img.close(); return blob; } }
+    }
+    img.close(); if (!blob) throw new Error('写真を準備できませんでした。'); return blob;
+  }
+  function drawThumbs(){ $('thumbs').innerHTML = photos.map((p, i) => '<div class="th">' + (p.pdf ? '<div class="pdf">📄<br>'+esc(p.name)+'</div>' : '<img src="'+p.url+'" alt="'+(i+1)+'枚目の写真">') + '<button type="button" data-i="'+i+'" aria-label="'+(i+1)+'枚目をけす">×</button></div>').join(''); }
+  $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || $('send').disabled) return; const p = photos.splice(+b.dataset.i, 1)[0]; if (p.url) URL.revokeObjectURL(p.url); $('photoErr').textContent = ''; drawThumbs(); });
+  async function sendPhotos(){
+    const S = lastSend, st = $('photoState'); st.hidden = false; st.className = 'photo-state'; $('retry').hidden = true; $('again').disabled = true; let msg = '';
+    for (let i = 0; i < S.photos.length; i++) {
+      if (S.photos[i].sent) continue;
+      st.textContent = '写真を送っています…（' + (i + 1) + '／' + S.photos.length + '）画面を閉じないでください';
+      try {
+        const r = await fetch(SB_URL + '/functions/v1/soumu-files?op=upload&id=' + encodeURIComponent(S.id) + '&seq=' + (i + 1), { method:'POST', headers:{ 'apikey':SB_KEY, 'x-upload-token':S.token, 'Content-Type':'application/octet-stream' }, body:S.photos[i].blob });
+        const j = await r.json(); if (j.ok) S.photos[i].sent = true; else msg = j.error || '';
+      } catch (e) { msg = NET; }
+    }
+    const left = S.photos.filter(p => !p.sent).length; $('again').disabled = false; S.sending = false;
+    if (!left) st.textContent = '✓ 写真も' + S.photos.length + '枚届きました';
+    else { st.className = 'photo-state bad'; st.textContent = '受付はできましたが、写真' + left + '枚が送れていません。' + msg; $('retry').hidden = false; }
+  }
+  $('retry').onclick = () => { lastSend.sending = true; sendPhotos(); };
+  window.addEventListener('beforeunload', e => { if (lastSend && lastSend.sending) e.preventDefault(); });
 
-  // 状況確認
-  const MEAN = {
-    '未振り分け': '総務部で受け付けました。担当者を決めています。',
-    '引継確認待ち': '担当者へ引き継いでいます。',
-    '対応中': '担当者が対応しています。',
-    '回答待ち': '関係先からの回答を待っています。',
-    '完了': '対応が完了しました。'
-  };
-  $('check').addEventListener('click', () => {
-    const id = $('qid').value.trim().toUpperCase();
-    if (!id) return;
-    $('stResult').innerHTML = '<div class="st">確認中…</div>';
-    rpc('soumu_status', { p_id: id }).then(r => {
-      if (r.notFound) { $('stResult').innerHTML = '<div class="st">受付番号 ' + esc(id) + ' は見つかりませんでした。番号をご確認ください。</div>'; return; }
-      $('stResult').innerHTML = '<div class="st"><div>受付番号 ' + esc(r.id) + '（' + esc(r.office) + '）</div>' +
-        '<b>' + esc(r.status) + '</b><div>' + esc(MEAN[r.status] || '') + '</div>' +
-        '<div class="help">受付 ' + esc(r.received) + '／最終更新 ' + esc(r.updated) + '</div></div>';
-    }).catch(e => { $('stResult').innerHTML = '<div class="st">' + esc(e.message) + '</div>'; });
+  /* ---------- 送信 ---------- */
+  $('form').addEventListener('submit', e => {
+    e.preventDefault(); if ($('send').disabled) return;
+    let d; $('err').textContent = '';
+    try {
+      d = details();
+      if (!$('office').value) throw new Error('事業所を選んでください');
+      if (!$('staff').value) throw new Error('お名前を選んでください');
+      if ($('staff').value === 'free' && !$('staffFree').value.trim()) throw new Error('お名前を入力してください');
+    } catch (x) { $('err').textContent = x.message; return; }
+    const free = $('staff').value === 'free', nm = free ? $('staffFree').value.trim() : $('staff').selectedOptions[0].textContent;
+    const p = { key:KEY, '用件':kind, '詳細':d, office_id:$('office').value, employee_id: free ? '' : $('staff').value, '依頼者': free ? nm : '', '連絡先':$('contact').value.trim(), '急ぎ度':pv('urg') };
+    $('send').disabled = true; $('send').textContent = '送っています…';
+    rpc('soumu_submit', { p:p }).then(r => {
+      store.set('soumu_office_id', $('office').value); store.set('soumu_staff_id', $('staff').value); store.set('soumu_contact', p['連絡先']); store.set('soumu_last', r.id);
+      lastSend = { id:r.id, token:r.uploadToken, photos:photos, sending:photos.length > 0 };
+      $('doneNo').textContent = r.id; $('qid').value = r.id;
+      $('doneSummary').textContent = KINDS.find(k => k[0] === kind)[1] + ' ' + kind + (p['急ぎ度'] === '急ぎ' ? '（急ぎ）' : '') + '\n' + $('office').selectedOptions[0].textContent + '／' + nm;
+      only('doneCard'); $('photoState').hidden = $('retry').hidden = true; window.scrollTo(0, 0);
+      if (photos.length) sendPhotos();
+    }).catch(x => { if (x.needPass) { askPass(); $('passErr').textContent = '合言葉が変わりました。入れ直すと、入力の続きに戻ります。'; } else $('err').textContent = x.message; })
+      .finally(() => { $('send').disabled = false; $('send').textContent = '📨 総務部へ送る'; });
   });
-  $('qid').addEventListener('keydown', e => { if (e.key === 'Enter') $('check').click(); });
+  $('again').onclick = () => { photos.forEach(p => p.url && URL.revokeObjectURL(p.url)); photos = []; drawThumbs(); kind = ''; markKind(); $('detail').innerHTML = ''; $('rest').hidden = true; $('urg').querySelector('[data-v="通常"]').click(); only('form'); window.scrollTo(0, 0); };
+
+  /* ---------- 状況を見る ---------- */
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return;
+    $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('t-form').hidden = b.dataset.t !== 'form'; $('t-status').hidden = b.dataset.t !== 'status'; });
+  $('qid').value = store.get('soumu_last');
+  const MEAN = { '受付済':'総務部に届いています。担当者が確認します。', '対応中':'担当者が対応しています。', '保留':'確認や返事を待っています。終わりしだい進めます。', '完了':'対応が終わりました。' };
+  $('stForm').addEventListener('submit', e => {
+    e.preventDefault(); const id = $('qid').value.trim().replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[ー−―]/g, '-').toUpperCase(); if (!id) return;
+    const R = $('stResult'); R.innerHTML = '<div class="help">確認しています…</div>';
+    rpc('soumu_status', { p_id:id }).then(r => {
+      if (r.notFound) { R.innerHTML = '<div class="photo-state bad">受付番号 '+esc(id)+' は見つかりませんでした。番号を確かめてください。</div>'; return; }
+      const n = r.status === '完了' ? 2 : r.status === '受付済' ? 0 : 1;
+      R.innerHTML = '<div class="steps">' + ['受付済', r.status === '保留' ? '保留' : '対応中', '完了'].map((s, i) => '<div class="'+(i === n ? (s === '保留' ? 'hold' : 'on') : '')+'">'+s+'</div>').join('') + '</div><b>'+esc(MEAN[r.status] || r.status)+'</b>' +
+        '<div class="help">'+esc([r.id, r.kind, r.office].filter(Boolean).join('／'))+'<br>受付 '+esc(r.received)+'　最後の動き '+esc(r.updated)+'</div>';
+    }).catch(x => { R.innerHTML = '<div class="photo-state bad">'+esc(x.message)+'</div>'; });
+  });
 })();
 </script>
 </body>

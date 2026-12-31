@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>受付モニター</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#007237">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@500;700&display=swap">
+<style>
+  :root{--bg:#fffbe8;--card:#fff;--soft:#fbf3d9;--line:#eadfc0;--ink:#231815;--sub:#6e625c;--green:#007237;--green-soft:#e3f1e8;--red:#e2470e;--bad:#b4231b;--bad-soft:#fde3e0;--busy:#9a5200;--busy-soft:#fff1c7;--mono:"Outfit","Noto Sans JP",sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-size:14px;line-height:1.5;display:flex;flex-direction:column;overflow:hidden}
+  button,input,select,textarea{font:inherit;color:inherit}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--red);outline-offset:1px}
+  header{flex:none;background:var(--green);color:#fff;display:flex;align-items:center;gap:8px;padding:5px 10px}
+  header h1{font-size:14px;margin:0;white-space:nowrap}
+  .count{background:#fff;color:var(--green);border-radius:99px;padding:0 9px;font-weight:700;white-space:nowrap;font-size:13px}
+  .count.has{background:#f9be00;color:var(--ink)}
+  .live{margin-left:auto;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .live i{width:9px;height:9px;border-radius:50%;background:#f9be00}.live.on i{background:#8be28b}
+  .hb{border:1px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:99px;min-height:30px;padding:2px 10px;cursor:pointer;font-size:12px;white-space:nowrap}
+  .hb.on{background:#fff;color:var(--green);font-weight:700}
+  .bar{flex:none;background:var(--busy-soft);color:var(--busy);padding:5px 10px;font-size:13px;font-weight:700}
+  .bar.bad{background:var(--bad-soft);color:var(--bad)}
+  #list{flex:1;overflow:auto;padding:6px}
+  .row{display:grid;grid-template-columns:42px minmax(60px,1fr) minmax(56px,.8fr) minmax(128px,1.1fr) minmax(80px,2.6fr) 54px 52px;gap:8px;align-items:center;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-left:6px solid #d8cfb8;border-radius:8px;padding:6px 8px;margin-bottom:4px;cursor:pointer}
+  .row:hover{border-color:#b9ad8b}
+  .row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .row .tm{font-family:var(--mono);font-weight:500;color:var(--sub);font-size:13px}
+  .row.new{background:var(--busy-soft);border-color:#ed7700;border-left-color:#ed7700;font-weight:700}
+  .row.hot{border-left-color:var(--bad)}.row.new.hot{background:var(--bad-soft);border-color:var(--bad)}
+  .row.fin{opacity:.6}
+  .row.flash{animation:fl 1s 5}
+  @keyframes fl{50%{background:#f9be00}}
+  @media (prefers-reduced-motion:reduce){.row.flash{animation:none}}
+  .st{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap}
+  .st-受付済{background:#ed7700;color:#231815}.st-対応中{background:var(--green-soft);color:var(--green)}.st-保留{background:#e3f1f6;color:#1f5f75}.st-完了{background:#efe9e2;color:var(--sub)}
+  .hotc{background:var(--bad);color:#fff;border-radius:4px;padding:0 5px;font-size:12px;margin-right:4px}
+  @media (max-width:619px){
+    .row{grid-template-columns:42px minmax(0,1.2fr) minmax(0,1fr) 54px;gap:1px 8px}
+    .row .kd{grid-column:1/3;grid-row:2;font-size:13px}.row .ct{grid-column:3/4;grid-row:2;font-size:13px}.row .as{grid-row:2;grid-column:4;font-size:13px}
+    .live b{display:none}
+  }
+  .empty{text-align:center;color:var(--sub);padding:28px 10px}
+  .panel{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+  .ph{flex:none;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px}
+  .ph b{font-family:var(--mono)}
+  .pb{flex:1;overflow:auto;padding:10px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .txt{white-space:pre-wrap;word-break:break-word;font-size:15px;margin:6px 0}
+  .meta{color:var(--sub);font-size:13px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{border:1px solid #cfc3a2;background:#fff;color:var(--ink);border-radius:99px;min-height:38px;padding:4px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+  .btn:disabled{opacity:.5}
+  .btn.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  textarea,input[type=password]{width:100%;border:1.5px solid #cfc3a2;border-radius:10px;padding:8px;background:#fff}
+  textarea{min-height:56px;resize:vertical}
+  .imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .imgs button,.imgs a{border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;width:110px;height:110px;cursor:zoom-in;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none;font-weight:700}
+  .imgs img{width:100%;height:100%;object-fit:cover}
+  .big{position:fixed;inset:0;z-index:30;background:rgba(35,24,21,.92);border:0;padding:8px;cursor:zoom-out;display:flex;align-items:center;justify-content:center;width:100%}
+  .big img{max-width:100%;max-height:100%;object-fit:contain}
+  .log{margin:0;padding:0;list-style:none;font-size:13px}.log li{border-top:1px solid var(--line);padding:5px 0;white-space:pre-wrap;word-break:break-word}.log li:first-child{border:0}
+  .login{position:fixed;inset:0;z-index:20;background:var(--green);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+  .login .box{max-width:360px;width:100%;margin:0;padding:18px}
+  .toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;border-radius:99px;padding:7px 18px;max-width:94%}
+  .toast.err{background:var(--bad);border-radius:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>受付モニター</h1><span class="count" id="count">―</span>
+  <span class="live" id="live" role="status"><i></i><b>接続中…</b></span>
+  <button class="hb" id="bell" aria-pressed="false">🔕 通知オフ</button>
+  <button class="hb" id="me" title="ログアウトする">―</button>
+</header>
+<div class="bar" id="bar" hidden></div>
+<div id="list"><div class="empty">読み込み中…</div></div>
+
+<section class="panel" id="panel" hidden>
+  <div class="ph"><button class="btn" id="back">← 一覧</button><b id="pId"></b><span id="pSt"></span></div>
+  <div class="pb" id="pBody"></div>
+</section>
+<button class="big" id="big" aria-label="写真をとじる" hidden></button>
+
+<div class="login" id="login" hidden><form class="box" id="lgForm">
+  <b style="font-size:17px">受付モニター</b>
+  <div class="meta">管理画面と同じ名前・パスコードです</div>
+  <div class="btns" id="lgNames" style="margin:12px 0"></div>
+  <input type="password" id="lgPin" placeholder="パスコード" aria-label="パスコード" autocomplete="current-password">
+  <div id="lgErr" role="alert" style="color:var(--bad);min-height:22px;margin:4px 0"></div>
+  <button class="btn ok" id="lgBtn" style="width:100%;justify-content:center">ログイン</button>
+</form></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  const SB_URL = 'https://mljluhifrqxsbpoygrzh.supabase.co';
+  const SB_KEY = 'sb_publishable_MImyk2sDueH4jF8oxBmTeA_pw7WQg2x';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CRED_KEY = 'soumu_cred', BELL_KEY = 'soumu_monitor_bell';
+  let CRED = null; try { CRED = JSON.parse(localStorage.getItem(CRED_KEY) || sessionStorage.getItem(CRED_KEY) || 'null'); } catch (e) {}
+  let tasks = [], me = '', seen = null, openId = null, mode = '', log = null, files = null, busy = false, fresh = new Set();
+
+  async function post(path, args){
+    let r, b = null;
+    try { r = await fetch(SB_URL + path, { method:'POST', headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(args) }); }
+    catch (e) { const x = new Error('通信できません'); x.net = true; throw x; }
+    try { b = await r.json(); } catch (e) {}
+    if (!r.ok) { const x = new Error((b && (b.message || b.error)) || '通信エラー（' + r.status + '）'); x.net = r.status >= 500; throw x; }
+    if (b && b.error) { if (b.auth) showLogin(b.error); throw new Error(b.error); }
+    return b;
+  }
+  const rpc = (fn, a) => post('/rest/v1/rpc/' + fn, a || {});
+  const auth = o => Object.assign({ p_name:CRED.name, p_pin:CRED.pin }, o);
+  let tt; function toast(m, err){ $('toast').textContent = m; $('toast').className = 'toast' + (err ? ' err' : ''); $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, err ? 6000 : 2200); }
+
+  /* ---------- ログイン ---------- */
+  let lgName = '';
+  function showLogin(msg){
+    CRED = null; seen = null; try { localStorage.removeItem(CRED_KEY); sessionStorage.removeItem(CRED_KEY); } catch (e) {}
+    tasks = []; draw(); closePanel(); $('login').hidden = false; $('lgErr').textContent = msg || ''; $('lgPin').value = '';
+    rpc('soumu_members_public').then(l => $('lgNames').innerHTML = l.map(m => '<button type="button" class="btn'+(m.name === lgName ? ' on' : '')+'" data-n="'+esc(m.name)+'" data-p="'+(m.hasPin ? 1 : '')+'">'+esc(m.name)+'</button>').join('')).catch(e => $('lgErr').textContent = e.message);
+  }
+  $('lgNames').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('lgNames').querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b));
+    lgName = b.dataset.p ? b.dataset.n : ''; $('lgErr').textContent = b.dataset.p ? '' : 'まだパスコードがありません。先に管理画面を開いて決めてください。'; if (lgName) $('lgPin').focus(); };
+  $('lgForm').onsubmit = e => { e.preventDefault(); if (!lgName) return $('lgErr').textContent = $('lgErr').textContent || '名前を選んでください'; const pin = $('lgPin').value; $('lgBtn').disabled = true;
+    rpc('soumu_login', { p_name:lgName, p_pin:pin }).then(() => { CRED = { name:lgName, pin:pin }; localStorage.setItem(CRED_KEY, JSON.stringify(CRED)); $('login').hidden = true; audio(); load(); connect(); })
+      .catch(x => $('lgErr').textContent = x.message).finally(() => $('lgBtn').disabled = false); };
+  $('me').onclick = () => { if (CRED && confirm(me + ' さんのログインを終わりますか？（このパソコンの管理画面も終わります）')) showLogin(''); };
+
+  /* ---------- 読み込み ---------- */
+  let loading = false, again = false;
+  async function load(){
+    if (!CRED) return; if (loading) { again = true; return; } loading = true;
+    try {
+      const r = await rpc('soumu_monitor', auth()); if (!CRED) return;
+      me = r.me; tasks = r.tasks; $('me').textContent = me; netBad = false;
+      const ids = tasks.map(t => t['受付番号']);
+      if (seen) arrive(tasks.filter(t => !seen.has(t['受付番号']) && t['受付方法'] === 'フォーム'));
+      if (!seen) seen = new Set(); ids.forEach(i => seen.add(i));
+      draw(); if (openId) { drawPanel(); getLog(); }
+    } catch (e) { if (e.net) netBad = true; else if (CRED) toast(e.message, true); }
+    finally { loading = false; status(); if (again) { again = false; load(); } }
+  }
+  let sigT; function signal(){ clearTimeout(sigT); sigT = setTimeout(load, 200); }
+
+  /* ---------- 一覧 ---------- */
+  const KD = t => (t['用件'] || t['業務区分'] || t['受付方法']) + (t['分類'] ? '（' + t['分類'] + '）' : '');
+  const isHot = t => t['急ぎ度'] === '急ぎ' || t['緊急度'] === '緊急';
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Tokyo' });
+  const tm = s => s.slice(0, 10) === day.format(new Date()) ? s.slice(11) : (+s.slice(5, 7)) + '/' + (+s.slice(8, 10));
+  function draw(){
+    const n = tasks.filter(t => t['表示'] === '受付済').length;
+    $('count').textContent = '未対応 ' + n; $('count').classList.toggle('has', n > 0); document.title = (n ? '(' + n + ') ' : '') + '受付モニター';
+    if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+    $('list').innerHTML = tasks.length ? tasks.map(t => {
+      const s = t['表示'], c = 'row' + (s === '受付済' ? ' new' : '') + (isHot(t) && s !== '完了' ? ' hot' : '') + (s === '完了' ? ' fin' : '') + (fresh.has(t['受付番号']) ? ' flash' : '');
+      return '<button class="'+c+'" data-id="'+esc(t['受付番号'])+'"><span class="tm" title="'+esc(t['受付日時'])+'">'+esc(tm(t['受付日時']))+'</span><span>'+esc(t['事業所'] || '―')+'</span><span>'+esc(t['依頼者'] || '―')+'</span><span class="kd">'+(isHot(t) ? '<span class="hotc">'+(t['緊急度'] === '緊急' ? '緊急' : '急ぎ')+'</span>' : '')+esc(KD(t))+'</span>' +
+        '<span class="ct" title="'+esc(t['内容'])+'">'+(t['写真'] ? '📷 ' : '')+esc(t['内容'].replace(/^【.*?】/, '').replace(/\s+/g, ' '))+'</span><span class="st st-'+esc(s)+'">'+esc(s)+'</span><span class="as">'+esc(t['担当者'] || '―')+'</span></button>'; }).join('') : '<div class="empty">今、対応が必要な問い合わせはありません</div>';
+  }
+  $('list').onclick = e => { const r = e.target.closest('[data-id]'); if (r) openPanel(r.dataset.id); };
+
+  /* ---------- 詳細 ---------- */
+  const cur = () => tasks.find(t => t['受付番号'] === openId);
+  function openPanel(id){ openId = id; mode = ''; log = files = null; fresh.delete(id); $('panel').hidden = false; $('pBody').innerHTML = ''; drawPanel(); $('pBody').scrollTop = 0; getLog(); getFiles(); }
+  function closePanel(){ openId = null; $('panel').hidden = true; $('big').hidden = true; draw(); }
+  $('back').onclick = closePanel;
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('big').hidden) $('big').hidden = true; else if (openId) closePanel(); });
+  function getLog(){ const id = openId; rpc('soumu_get_log', auth({ p_task:id })).then(r => { if (openId === id) { log = r.log; drawPanel(); } }).catch(() => {}); }
+  let fileN = 0;
+  function getFiles(){ const id = openId, t = cur(); if (!t || !t['写真']) return; fileN = t['写真'];
+    post('/functions/v1/soumu-files?op=view', { name:CRED.name, pin:CRED.pin, task:id }).then(r => { if (openId === id) { files = r.files; drawPanel(); } }).catch(e => { if (openId === id) { files = e.message; drawPanel(); } }); }
+  function drawPanel(){
+    const t = cur(); if (!t) { if (openId) { closePanel(); toast('この問い合わせは一覧から外れました'); } return; }
+    if (t['写真'] && t['写真'] !== fileN) getFiles();
+    const s = t['表示'], mine = t['担当者'] === me, keep = {}, act = document.activeElement && document.activeElement.id;
+    $('pBody').querySelectorAll('textarea').forEach(x => keep[x.id] = [x.value, x.selectionStart]); // 入力の途中を消さない
+    $('pId').textContent = openId; $('pSt').innerHTML = '<span class="st st-'+esc(s)+'">'+esc(s)+'</span>' + (t['担当者'] ? ' 担当：' + esc(t['担当者']) : '');
+    const B = (a, l, c) => '<button class="btn '+(c || '')+'" data-a="'+a+'"'+(busy ? ' disabled' : '')+'>'+l+'</button>';
+    let a = '';
+    if (mode === 'done') a = '<b>完了にする</b><textarea id="tRes" placeholder="結果（例：部品を交換して直った）" aria-label="結果" style="margin:6px 0"></textarea><div class="meta">依頼した人への連絡</div><div class="btns" id="rep" style="margin:4px 0 10px">' + ['済','未','不要'].map(v => '<button class="btn'+(v === rep ? ' on' : '')+'" data-r="'+v+'">'+v+'</button>').join('') + '</div><div class="btns">' + B('doDone', '✓ 完了を記録', 'ok') + B('cancel', 'やめる') + '</div>';
+    else if (s === '受付済') a = '<div class="btns">' + B('take', '対応中にする（担当＝自分）', 'go') + B('done', '完了') + '</div>' + (t['状況'] === '引継確認待ち' && !mine ? '<div class="meta" style="margin-top:6px">'+esc(t['担当者'])+' さんの引き受け待ちです</div>' : '');
+    else if (s === '完了') a = '<div class="meta">完了 '+esc(t['完了日時'])+'　結果：'+esc(t['結果'] || '―')+'</div>';
+    else a = '<div class="btns">' + B('done', '✓ 完了', 'ok') + (s === '保留' ? B('work', '対応中に戻す') : B('hold', '保留にする')) + (mine ? '' : B('take', '担当を自分にする')) + '</div>';
+    let f = '';
+    if (t['写真']) f = typeof files === 'string' ? '<div class="meta">写真を開けません：'+esc(files)+'</div>' : !files ? '<div class="meta">写真を読み込み中…</div>' :
+      '<div class="imgs">' + files.map(x => x.mime === 'application/pdf' ? '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">📄 PDF</a>' : '<button data-img="'+esc(x.url)+'"><img src="'+esc(x.url)+'" alt="写真'+x.seq+'"></button>').join('') + '</div>';
+    $('pBody').innerHTML = '<div class="box">'+a+'</div><div class="box"><div>'+(isHot(t) ? '<span class="hotc">'+(t['緊急度'] === '緊急' ? '緊急' : '急ぎ')+'</span>' : '')+'<b>'+esc(KD(t))+'</b></div><div class="txt">'+esc(t['内容'])+'</div>'+f+
+      '<div class="meta" style="margin-top:6px">'+esc(t['事業所'] || '―')+'／'+esc(t['依頼者'] || '―')+(t['連絡先'] ? '　☎ '+esc(t['連絡先']) : '')+'<br>受付 '+esc(t['受付日時'])+(t['希望期限'] ? '　希望期限 '+esc(t['希望期限']) : '')+'</div></div>' +
+      '<div class="box"><textarea id="tMemo" placeholder="メモ（例：電話で確認した）" aria-label="メモ"></textarea><div class="btns" style="margin-top:6px">'+B('memo', 'メモを追加')+'<a class="btn" href="../admin/#'+encodeURIComponent(openId)+'" target="_blank" rel="noopener">管理画面で開く</a></div></div>' +
+      '<div class="box"><b>これまでの記録</b>' + (log ? '<ul class="log">' + log.map(l => '<li><span class="meta">'+esc(l.at)+'　'+esc(l.who)+'</span>　<b>'+esc(l.type)+'</b>　'+esc(l.text)+'</li>').join('') + '</ul>' : '<div class="meta">読み込み中…</div>') + '</div>';
+    Object.keys(keep).forEach(k => { if ($(k)) { $(k).value = keep[k][0]; if (act === k) { $(k).focus(); $(k).setSelectionRange(keep[k][1], keep[k][1]); } } });
+  }
+  let rep = '済';
+  $('pBody').onclick = e => {
+    const im = e.target.closest('[data-img]'); if (im) { $('big').innerHTML = '<img src="'+esc(im.dataset.img)+'" alt="写真">'; $('big').hidden = false; $('big').focus(); return; }
+    const r = e.target.closest('[data-r]'); if (r) { rep = r.dataset.r; return drawPanel(); }
+    const b = e.target.closest('[data-a]'); if (!b || busy) return; const t = cur(), ex = { expect:t['状況'] + '/' + t['担当者'] };
+    switch (b.dataset.a) {
+      case 'take': return t['状況'] === '引継確認待ち' && t['担当者'] === me ? run('accept', ex, '引き受けました') : run('assign', Object.assign({ to:me }, ex), '自分の担当にしました');
+      case 'done': mode = 'done'; rep = '済'; drawPanel(); return $('tRes').focus();
+      case 'cancel': mode = ''; return drawPanel();
+      case 'doDone': return run('complete', Object.assign({ result:$('tRes').value.trim(), reported:rep }, ex), '完了にしました');
+      case 'hold': return run('status', Object.assign({ status:'回答待ち' }, ex), '保留にしました');
+      case 'work': return run('status', Object.assign({ status:'対応中' }, ex), '対応中に戻しました');
+      case 'memo': { const v = $('tMemo').value.trim(); if (!v) return toast('メモを書いてください', true); return run('note', { note:v }, 'メモを追加しました', () => $('tMemo') && ($('tMemo').value = '')); }
+    }
+  };
+  function run(action, p, msg, after){
+    const id = openId; busy = true; drawPanel();
+    rpc('soumu_update', auth({ p_id:id, p_action:action, p:p })).then(r => { busy = false; if (after) after(); mode = ''; const t = r.tasks.find(x => x['受付番号'] === id), i = tasks.findIndex(x => x['受付番号'] === id); if (t && i >= 0) tasks[i] = t; if (openId === id) { log = r.log; drawPanel(); } draw(); toast(msg); })
+      .catch(e => { busy = false; if (CRED) { drawPanel(); toast(e.message, true); load(); } });
+  }
+  $('big').onclick = () => $('big').hidden = true;
+
+  /* ---------- 新着の音と通知 ---------- */
+  let bell = localStorage.getItem(BELL_KEY) === '1', ctx = null;
+  function audio(){ try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().then(status).catch(() => {}); } catch (e) {} }
+  function ding(){ if (!ctx || ctx.state !== 'running') return; [[880, 0], [1175, .18], [1568, .36]].forEach(n => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + n[1]; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .55); }); }
+  function pop(title, body, id){ if (!('Notification' in window) || Notification.permission !== 'granted') return; try { const n = new Notification(title, { body:body, icon:'./icon-192.png', tag:id }); n.onclick = () => { window.focus(); if (cur() || tasks.some(t => t['受付番号'] === id)) openPanel(id); n.close(); }; } catch (e) {} }
+  function arrive(list){ if (!list.length) return; list.forEach(t => { const id = t['受付番号']; fresh.add(id); setTimeout(() => fresh.delete(id), 6000); });
+    if (!bell) return; ding(); list.slice(0, 3).forEach(t => pop((isHot(t) ? '【急ぎ】' : '') + '新しい問い合わせ：' + KD(t), t['事業所'] + '　' + t['依頼者'] + '\n' + t['内容'].slice(0, 80), t['受付番号'])); }
+  $('bell').onclick = async () => { bell = !bell; localStorage.setItem(BELL_KEY, bell ? '1' : '0'); if (bell) { audio(); if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setTimeout(ding, 100); toast('通知をオンにしました'); } else toast('通知をオフにしました'); status(); };
+  document.addEventListener('pointerdown', () => { if (bell) audio(); });
+
+  /* ---------- すぐ届く仕組み（合図が来たら読み直す。切れていても1分ごとに読む） ---------- */
+  let ws = null, hb = null, live = false, netBad = false, wait = 1000, ref = 0, alive = true;
+  function connect(){
+    if (!CRED || ws) return;
+    const s = ws = new WebSocket(SB_URL.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0'), topic = 'realtime:soumu-monitor';
+    const send = (tp, ev, p) => s.readyState === 1 && s.send(JSON.stringify({ topic:tp, event:ev, payload:p, ref:String(++ref), join_ref: tp === topic ? '1' : null }));
+    s.onopen = () => { alive = true; send(topic, 'phx_join', { config:{ broadcast:{ self:false }, presence:{ key:'' }, postgres_changes:[{ event:'UPDATE', schema:'public', table:'soumu_signal' }] } });
+      clearInterval(hb); hb = setInterval(() => { if (!alive) return s.close(); alive = false; send('phoenix', 'heartbeat', {}); }, 25000); };
+    s.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } alive = true;
+      if (m.event === 'postgres_changes') signal();
+      else if (m.event === 'system' && m.payload && m.payload.extension === 'postgres_changes') { live = m.payload.status === 'ok'; if (live) { wait = 1000; load(); } else s.close(); status(); }
+      else if (m.topic === topic && (m.event === 'phx_error' || m.event === 'phx_close' || (m.event === 'phx_reply' && m.payload.status === 'error'))) s.close(); };
+    s.onclose = () => { if (ws !== s) return; ws = null; live = false; clearInterval(hb); status(); setTimeout(connect, wait); wait = Math.min(wait * 2, 60000); };
+  }
+  function status(){
+    $('live').className = 'live' + (live && !netBad ? ' on' : ''); $('live').querySelector('b').textContent = netBad ? '通信できません' : live ? 'すぐ届きます' : '1分ごとに確認中';
+    $('bell').textContent = bell ? '🔔 通知オン' : '🔕 通知オフ'; $('bell').classList.toggle('on', bell); $('bell').setAttribute('aria-pressed', bell);
+    const denied = 'Notification' in window && Notification.permission === 'denied', b = $('bar'); let m = '';
+    if (netBad) m = '通信できません。表示が古い可能性があります。'; else if (bell && denied) m = 'Windowsの通知が止められています。アドレス欄の左の印から「通知」を許可してください。'; else if (bell && (!ctx || ctx.state !== 'running')) m = '🔈 音を出すには、この画面を1回クリックしてください。'; else if (!bell && CRED) m = '新着の音と通知は、右上の「通知オフ」を押すとオンになります。';
+    b.textContent = m; b.hidden = !m; b.classList.toggle('bad', netBad);
+  }
+  setInterval(load, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  window.addEventListener('online', () => { load(); wait = 1000; connect(); });
+
+  /* ---------- アプリとして開いたとき：はじめの1回だけ小さな窓にする ---------- */
+  if (matchMedia('(display-mode: standalone)').matches && !localStorage.getItem('soumu_monitor_sized')) { localStorage.setItem('soumu_monitor_sized', '1'); try { window.resizeTo(780, 420); } catch (e) {} }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (bell) audio();
+  status(); if (CRED) { load(); connect(); } else showLogin('');
+})();
+</script>
+</body>
+</html>
