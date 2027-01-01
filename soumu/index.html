@@ -204,7 +204,7 @@
   function load(){
     return rpc('soumu_form_data', { p_key: KEY }).then(d => {
       CFG = d; only('form');
-      $('office').innerHTML = '<option value="">選んでください</option>' + d.offices.map(o => '<option value="'+o.id+'">'+esc(o.name)+'</option>').join('');
+      $('office').innerHTML = '<option value="">選んでください</option>' + officeOptions(d.offices);
       const o = store.get('soumu_office_id');
       if (d.offices.some(x => String(x.id) === o)) { $('office').value = o; loadStaff(store.get('soumu_staff_id')); } else loadStaff('');
     }).catch(e => { if (e.needPass) askPass(); else stop(e.message); });
@@ -221,6 +221,10 @@
   $('contact').value = store.get('soumu_contact');
 
   /* ---------- 事業所と名前 ---------- */
+  function officeOptions(list){ // 拠点ごとにまとめて並べる
+    const g = new Map(); list.forEach(o => { const b = o.base || ''; if (!g.has(b)) g.set(b, []); g.get(b).push('<option value="'+o.id+'">'+esc(o.name)+'</option>'); });
+    return Array.from(g, x => x[0] ? '<optgroup label="'+esc(x[0])+'">' + x[1].join('') + '</optgroup>' : x[1].join('')).join('');
+  }
   function staffOptions(){ return '<option value="">選んでください</option>' + staff.map(s => '<option value="'+s.id+'">'+esc(s.name)+'</option>').join('') + '<option value="free">一覧に名前がない</option>'; }
   let staffReq = 0;
   function loadStaff(keep){

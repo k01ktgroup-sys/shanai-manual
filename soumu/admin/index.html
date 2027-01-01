@@ -170,7 +170,10 @@
   .guide kbd{background:var(--gry-soft);border:1px solid #c7cdd8;border-radius:5px;padding:0 6px;font-family:inherit;font-weight:700}
   .guide h3{font-size:16px;margin:0 0 4px}
   .mlist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
-  @media (max-width:760px){#tabHelp{display:none}}
+  .otable td:first-child b{display:block}.otable tr[data-o]{cursor:pointer}.otable tr[data-o]:hover{background:var(--pri-soft)}
+  .otable .grp td{background:var(--gry-soft);font-weight:700;font-size:13px}
+  #oModal .card{max-width:680px;max-height:92vh;overflow:auto}#oModal h3{margin:0 0 10px;font-size:17px}#oModal h4{margin:16px 0 6px;font-size:14px;color:var(--pri)}
+  @media (max-width:760px){#tabHelp{display:none}.otable .wide{display:none}}
 </style>
 </head>
 <body>
@@ -185,6 +188,7 @@
   <button data-v="list"><span class="ic">📋</span>タスク一覧<span class="badge" id="badgeOpen" hidden></span></button>
   <button data-v="log"><span class="ic">🕘</span>対応履歴</button>
   <button data-v="new"><span class="ic">＋</span>新規受付</button>
+  <button data-v="offices"><span class="ic">🏢</span>事業所</button>
   <button data-v="help" id="tabHelp"><span class="ic">🖥</span>受付モニター</button>
   <button data-v="settings" id="tabSettings" hidden><span class="ic">⚙</span>設定</button>
 </nav>
@@ -272,6 +276,24 @@
     </div>
   </section>
 
+  <!-- 事業所マスタ -->
+  <section class="view" id="v-offices">
+    <div class="toolbar">
+      <input type="search" id="oText" placeholder="事業所名・拠点・住所・電話・番号・管理者で検索">
+      <select id="oCorp" aria-label="法人"></select>
+      <select id="oService" aria-label="事業内容"></select>
+      <label class="row hint"><input type="checkbox" id="oOff" style="min-height:0">使わない事業所も出す</label>
+    </div>
+    <div class="toolbar">
+      <span class="hint" id="oCount" style="flex:1"></span>
+      <button class="btn sm" id="oCsv">⬇ Excel用に書き出す（CSV）</button>
+      <button class="btn pri sm" id="oAdd" hidden>＋ 事業所を追加</button>
+    </div>
+    <div class="card" style="padding:0;overflow:auto"><table class="set-table otable" id="oTable"></table></div>
+    <h2>法人</h2>
+    <div class="card" style="overflow:auto"><table class="set-table" id="oCorps"></table></div>
+  </section>
+
   <!-- 受付モニターの使い方 -->
   <section class="view guide" id="v-help">
     <div class="box"><h3>受付モニターとは</h3>問い合わせが届くと、すぐに音と通知で知らせる小さな窓です。パソコンの画面のすみに、いつも出しておきます。
@@ -325,11 +347,11 @@
       <label class="f">業務区分（1行に1つ）<textarea id="setCategories" style="min-height:120px"></textarea></label>
     </div>
     <div class="row"><button class="btn pri" id="setSave">設定を保存</button><span class="hint" id="mailState"></span></div>
-    <h2 style="margin-top:28px">事業所と職員の一覧（フォームで選ぶ名前）</h2>
+    <h2 style="margin-top:28px">職員の一覧（フォームで選ぶ名前）</h2>
     <div class="card">
-      <div class="hint">Excelで「事業所名・社員番号・氏名・ふりがな」の順に列を並べ、見出しの行ごとコピーして、下に貼り付けてください。社員番号とふりがなは空でもかまいません。同じ社員番号の人は上書きされます。</div>
+      <div class="hint">Excelで「事業所名・社員番号・氏名・ふりがな」の順に列を並べ、見出しの行ごとコピーして、下に貼り付けてください。社員番号とふりがなは空でもかまいません。同じ社員番号の人は上書きされます。事業所名は「事業所」の画面にある名前と同じにしてください（全角・半角のちがいはかまいません）。事業所の追加や修正は「事業所」の画面で行います。</div>
       <textarea id="mPaste" style="margin-top:8px" aria-label="Excelから貼り付け" placeholder="ここに貼り付け（Ctrl＋V）"></textarea>
-      <label class="row hint" style="margin:8px 0"><input type="checkbox" id="mReplace" style="min-height:0">貼り付けた一覧にいない人・事業所は「使わない」にする（全員分を貼り付けたときだけ）</label>
+      <label class="row hint" style="margin:8px 0"><input type="checkbox" id="mReplace" style="min-height:0">貼り付けた一覧にいない人は「使わない」にする（全員分を貼り付けたときだけ）</label>
       <div class="row"><button class="btn" id="mCheck">内容を確認する</button><button class="btn pri" id="mImport" hidden></button></div>
       <div id="mPreview" class="hint" style="margin-top:8px;white-space:pre-wrap"></div>
       <div class="row" style="margin-top:14px"><select id="mOffice" aria-label="表示する事業所"></select><span class="hint" id="mCount"></span></div>
@@ -359,6 +381,10 @@
     <button class="btn pri" id="lgBtn" style="width:100%;margin-top:4px">ログイン</button>
   </div>
 </div>
+<div class="modal" id="oModal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="oTitle">
+  <h3 id="oTitle"></h3><div id="oBody"></div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="oSave">保存</button><button class="btn" id="oClose">閉じる</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="loading" id="loading">読み込み中…</div>
 
@@ -368,7 +394,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const GROUPS = { '未処理': ['未振り分け','引継確認待ち'], '対応中': ['対応中','回答待ち'], '処理済み': ['完了'] };
-  const S = { files:{}, master:null, data:null, tasks:[], me:'', view:'home', group:'未処理', period:'week', log:null, openId:null, panelMode:'view' };
+  const S = { files:{}, master:null, org:null, data:null, tasks:[], me:'', view:'home', group:'未処理', period:'week', log:null, openId:null, panelMode:'view' };
 
   /* ---------- サーバー呼び出し（Supabase） ---------- */
   const SB_URL = 'https://mljluhifrqxsbpoygrzh.supabase.co';
@@ -402,6 +428,8 @@
       case 'getMaster':   return rpc('soumu_get_master', auth());
       case 'masterActive':return rpc('soumu_master_active', Object.assign(auth(), { p_kind: a[0], p_id: a[1], p_active: a[2] }));
       case 'importMaster':return rpc('soumu_import_master', Object.assign(auth(), { p_rows: a[0], p_replace: a[1] }));
+      case 'getOffices':  return rpc('soumu_get_offices', auth());
+      case 'saveOffice':  return rpc('soumu_save_office', Object.assign(auth(), { p: a[0] }));
       case 'saveSettings':return rpc('soumu_save_settings', Object.assign(auth(), { p: a[0] }));
     }
     return Promise.reject(new Error('unknown ' + fn));
@@ -461,7 +489,7 @@
   });
   function logout(silent){
     CRED = null; localStorage.removeItem(CRED_KEY); sessionStorage.removeItem(CRED_KEY);
-    S.data = null; S.files = {}; S.master = null; closePanel(); $('meMenu').hidden = true; show('home');
+    S.data = null; S.files = {}; S.master = null; S.org = null; $('oModal').hidden = true; closePanel(); $('meMenu').hidden = true; show('home');
     showLogin(silent ? 'もう一度ログインしてください' : '');
   }
   $('meBtn').addEventListener('click', e => {
@@ -509,7 +537,7 @@
     $('segPeriod').innerHTML = per.map(p => '<button data-p="'+p[0]+'"'+(p[0]===S.period?' class="on"':'')+'>'+p[1]+'</button>').join('');
     $('links').innerHTML = '<a href="../" target="_blank">📨 事業所向け受付ページ</a><a href="../monitor/" target="_blank">🖥 受付モニター</a><a href="#" data-help>受付モニターの使い方</a>' +
       (d.mailReady ? '' : '<span class="hint">（メール通知は未設定です）</span>');
-    $('tabSettings').hidden = !d.me.isAdmin;
+    $('tabSettings').hidden = $('oAdd').hidden = !d.me.isAdmin;
     if (d.me.isAdmin) renderSettings();
   }
   function fillFilters(){ // 事業所は、一覧にある名前と、受付に残っている名前の両方から選べる
@@ -536,7 +564,7 @@
     S.view = v;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    if (v === 'log') loadLog(); else if (v === 'settings') renderSettings(); else renderAll();
+    if (v === 'log') loadLog(); else if (v === 'settings') renderSettings(); else if (v === 'offices') loadOffices(); else renderAll();
     window.scrollTo(0,0);
   }
 
@@ -957,7 +985,68 @@
     }).catch(fail);
   });
 
-  /* ---------- 事業所と職員の一覧（管理者） ---------- */
+  /* ---------- 事業所マスタ（見るのは全員、直すのは管理者） ---------- */
+  const nrm = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[\s　]+/g, '');
+  const byId = (k, id) => S.org[k].find(x => String(x.id) === String(id)) || {};
+  const jd = d => d ? d.slice(0,4) + '/' + (+d.slice(5,7)) + '/' + (+d.slice(8,10)) : '';
+  const O_KEYS = [['corp','法人'],['area','地域'],['base','拠点'],['service','事業内容'],['name','事業所名'],['zip','郵便番号'],['address','住所'],['tel','電話'],['fax','FAX'],['mail','メール'],['started','事業開始日'],['care_no','介護事業所番号'],['manager','管理者'],['director','所長'],['note','備考'],['use','使用']];
+  function flat(o){ const b = byId('bases', o.base_id), c = byId('corps', b.corp_id); return Object.assign({}, o, { corp:c.name || '', area:b.area || '', base:b.name || '', zip:b.zip || '', address:b.address || '', started:jd(o.started), use:o.active ? '使う' : '使わない' }); }
+  function loadOffices(){ busy(true); call('getOffices').then(d => { S.org = d; busy(false); renderOffices(); }).catch(fail); }
+  function fillSel(id, label, list){ const v = $(id).value; $(id).innerHTML = '<option value="">'+label+'：すべて</option>' + list.map(x => '<option>'+esc(x)+'</option>').join(''); $(id).value = v; if ($(id).selectedIndex < 0) $(id).value = ''; }
+  function officeRows(){
+    const Q = $('oText').value.trim().split(/[\s　]+/).map(nrm).filter(Boolean), c = $('oCorp').value, s = $('oService').value, off = $('oOff').checked;
+    return S.org.offices.map(flat).filter(o => (off || o.active) && (!c || o.corp === c) && (!s || o.service === s) &&
+      Q.every(q => nrm([o.name,o.base,o.area,o.corp,o.service,o.zip,o.address,o.tel,o.fax,o.mail,o.care_no,o.manager,o.director,o.note].join('|')).includes(q) || (/^[\d-]+$/.test(q) && (o.tel + '|' + o.fax + '|' + o.care_no).replace(/-/g,'').includes(q.replace(/-/g,'')))));
+  }
+  function renderOffices(){
+    if (!S.org) return;
+    const uniq = a => Array.from(new Set(a.filter(Boolean)));
+    fillSel('oCorp', '法人', S.org.corps.map(c => c.name)); fillSel('oService', '事業内容', uniq(S.org.offices.map(o => o.service)));
+    const R = officeRows(); let last = null;
+    $('oCount').textContent = R.length + ' 事業所・' + new Set(R.map(o => o.base_id)).size + ' 拠点';
+    $('oTable').innerHTML = '<tr><th>事業所</th><th>電話</th><th class="wide">管理者</th><th class="wide">介護事業所番号</th></tr>' + (R.map(o => {
+      const h = o.base_id !== last ? '<tr class="grp"><td colspan="4">📍 '+esc(o.base || '拠点なし')+'　<span class="hint">'+esc([o.corp, o.address].filter(Boolean).join('　'))+'</span></td></tr>' : ''; last = o.base_id;
+      return h + '<tr data-o="'+o.id+'" tabindex="0"><td><b>'+esc(o.name)+'</b><span class="hint">'+esc(o.service)+'</span>'+(o.active ? '' : ' <span class="chip st-完了">使わない</span>')+'</td><td>'+esc(o.tel)+'</td><td class="wide">'+esc(o.manager)+'</td><td class="wide">'+esc(o.care_no)+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">あてはまる事業所がありません</td></tr>');
+    $('oCorps').innerHTML = '<tr><th>法人名</th><th>住所</th><th>電話</th><th>FAX</th><th>設立</th><th>代表取締役</th><th>資本金</th></tr>' + S.org.corps.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc([c.zip && '〒' + c.zip, c.address].filter(Boolean).join(' '))+'</td><td>'+esc(c.tel)+'</td><td>'+esc(c.fax)+'</td><td>'+esc(jd(c.founded))+'</td><td>'+esc(c.president)+'</td><td>'+esc(c.capital)+'</td></tr>').join('');
+  }
+  ['oText','oCorp','oService','oOff'].forEach(i => $(i).addEventListener('input', renderOffices));
+  const openRow = e => { const r = e.target.closest('[data-o]'); if (r) openOffice(r.dataset.o); };
+  $('oTable').addEventListener('click', openRow); $('oTable').addEventListener('keydown', e => { if (e.key === 'Enter') openRow(e); });
+  let oCur = null;
+  function openOffice(id){
+    const o = oCur = id ? byId('offices', id) : { active:true }, f = id ? flat(o) : {}, adm = S.data.me.isAdmin;
+    $('oTitle').textContent = id ? o.name : '事業所を追加'; $('oSave').hidden = !adm;
+    if (!adm) { $('oBody').innerHTML = '<dl class="kv">' + O_KEYS.filter(k => k[0] !== 'name').map(k => '<dt>'+k[1]+'</dt><dd>'+(esc(f[k[0]]) || '―')+'</dd>').join('') + '</dl>'; $('oModal').hidden = false; return; }
+    const inp = (k, l, v, full, type) => '<label class="f'+(full ? ' full' : '')+'">'+l+'<input type="'+(type || 'text')+'" id="o_'+k+'" value="'+esc(v)+'" autocomplete="off"></label>';
+    $('oBody').innerHTML = '<div class="form">' + inp('name','事業所名（正式な名前）',o.name,1) + '<label class="f">事業内容<input type="text" id="o_service" list="oServices" value="'+esc(o.service)+'" autocomplete="off"><datalist id="oServices">'+Array.from(new Set(S.org.offices.map(x => x.service).filter(Boolean))).map(s => '<option value="'+esc(s)+'">').join('')+'</datalist></label>' +
+      inp('care_no','介護事業所番号（数字10けた）',o.care_no) + inp('tel','電話',o.tel) + inp('fax','FAX',o.fax) + inp('mail','メール',o.mail) + inp('started','事業開始日',o.started,0,'date') + inp('manager','管理者',o.manager) + inp('director','所長',o.director) + inp('note','備考',o.note,1) +
+      '<label class="row full hint"><input type="checkbox" id="o_active" style="min-height:0"'+(o.active ? ' checked' : '')+'>使う（閉鎖したときは、チェックを外します。記録は残ります）</label></div>' +
+      '<h4>拠点（場所）</h4><div class="form"><label class="f full">拠点<select id="o_base_id"><option value="">＋ 新しい拠点を作る</option>'+S.org.bases.map(b => '<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select></label>' +
+      inp('b_name','拠点の名前') + '<label class="f">法人<select id="o_b_corp"><option value="">なし（本部など）</option>'+S.org.corps.map(c => '<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></label>' + inp('b_area','地域') + inp('b_zip','郵便番号') + inp('b_address','住所','',1) + '<div class="full hint" id="oBaseNote"></div></div>';
+    $('o_base_id').value = o.base_id || ''; $('o_base_id').onchange = fillBase; fillBase(); $('oModal').hidden = false; $('o_name').focus();
+  }
+  function fillBase(){ const b = byId('bases', $('o_base_id').value), n = S.org.offices.filter(x => b.id && x.base_id === b.id && x.active && x.id !== oCur.id).length;
+    [['name','name'],['area','area'],['zip','zip'],['address','address']].forEach(k => $('o_b_' + k[0]).value = b[k[1]] || ''); $('o_b_corp').value = b.corp_id || '';
+    $('oBaseNote').textContent = n ? '⚠ 拠点の名前・住所などを直すと、同じ拠点のほかの ' + n + ' 事業所にも反映されます。' : ''; }
+  $('oAdd').onclick = () => openOffice('');
+  $('oClose').onclick = () => { $('oModal').hidden = true; };
+  $('oSave').onclick = () => {
+    const v = k => $('o_' + k).value.trim(), on = $('o_active').checked;
+    if (oCur.id && oCur.active && !on && !confirm('「使わない」にすると、問い合わせフォームに出なくなります。よろしいですか？')) return;
+    const p = { name:v('name'), service:v('service'), tel:v('tel'), fax:v('fax'), mail:v('mail'), started:v('started'), care_no:v('care_no'), manager:v('manager'), director:v('director'), note:v('note'), active:on,
+      base_id:$('o_base_id').value, base:{ name:v('b_name'), corp_id:$('o_b_corp').value, area:v('b_area'), zip:v('b_zip'), address:v('b_address') } };
+    if (oCur.id) { p.id = oCur.id; p.seen = oCur.updated_at; }
+    busy(true);
+    call('saveOffice', p).then(d => { S.org = d; S.master = null; $('oModal').hidden = true; S.data.offices = d.offices.filter(o => o.active).map(o => o.name);
+      $('officeList').innerHTML = S.data.offices.map(o => '<option value="'+esc(o)+'">').join(''); fillFilters(); renderOffices(); busy(false); toast('保存しました'); }).catch(fail);
+  };
+  $('oCsv').onclick = () => {
+    const q = s => { s = String(s == null ? '' : s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const t = [O_KEYS.map(k => q(k[1])).join(',')].concat(officeRows().map(o => O_KEYS.map(k => q(o[k[0]])).join(','))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type:'text/csv' })); a.download = '事業所一覧_' + todayStr() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  /* ---------- 職員の一覧（管理者） ---------- */
   let mRows = null;
   function parsePaste(txt){ // Excelからの貼り付け（タブ区切り。セル内の改行は "…" で囲まれる）
     const rows = []; let row = [], c = '', q = false;
@@ -987,7 +1076,7 @@
     call('importMaster', mRows, $('mReplace').checked).then(m => { S.master = m; $('mPaste').value = ''; $('mReplace').checked = false; resetImport(); return masterChanged('取り込みました（追加 '+m.added+'人・更新 '+m.updated+'人・使わないに変更 '+m.off+'人）'); }).catch(fail); };
   function masterChanged(msg){ // 事業所の選択肢だけ入れ替える（設定の書きかけは残す）
     S.data.offices = S.master.offices.filter(o => o.active).map(o => o.name); $('officeList').innerHTML = S.data.offices.map(o => '<option value="'+esc(o)+'">').join('');
-    fillFilters(); renderMaster(); busy(false); toast(msg); }
+    S.org = null; fillFilters(); renderMaster(); busy(false); toast(msg); }
   function renderMaster(){
     const m = S.master, v = $('mOffice').value;
     $('mOffice').innerHTML = '<option value="">事業所の一覧</option>' + m.offices.map(o => '<option value="'+o.id+'">'+esc(o.name)+'</option>').join(''); $('mOffice').value = v; if ($('mOffice').selectedIndex < 0) $('mOffice').value = '';
@@ -1010,7 +1099,7 @@
     }).catch(e => { if (!quiet) fail(e); });
   }
   $('refreshBtn').onclick = () => refresh(false);
-  setInterval(() => { if (document.visibilityState === 'visible' && S.data && S.view !== 'settings' && S.view !== 'help' && S.view !== 'new' && S.panelMode === 'view' && !$('panel').contains(document.activeElement)) refresh(true); }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible' && S.data && S.view !== 'settings' && S.view !== 'help' && S.view !== 'offices' && S.view !== 'new' && S.panelMode === 'view' && !$('panel').contains(document.activeElement)) refresh(true); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data) refresh(true); });
 
   init();
