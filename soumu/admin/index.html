@@ -173,6 +173,10 @@
   .otable td:first-child b{display:block}.otable tr[data-o]{cursor:pointer}.otable tr[data-o]:hover{background:var(--pri-soft)}
   .otable .grp td{background:var(--gry-soft);font-weight:700;font-size:13px}
   #oModal .card{max-width:680px;max-height:92vh;overflow:auto}#oModal h3{margin:0 0 10px;font-size:17px}#oModal h4{margin:16px 0 6px;font-size:14px;color:var(--pri)}
+  .otable tr[data-e]{cursor:pointer}.otable tr[data-e]:hover{background:var(--pri-soft)}
+  #eModal .card{max-width:680px;max-height:92vh;overflow:auto}#eModal h3{margin:0 0 10px;font-size:17px}#eModal h4{margin:16px 0 6px;font-size:14px;color:var(--pri)}
+  #eModal .chg{background:#fff6d6;border-color:var(--amb)}
+  .eh{border-left:3px solid var(--line);padding:6px 0 8px 12px;margin-left:4px;font-size:14px}.eh.soon{border-color:var(--amb)}
   @media (max-width:760px){#tabHelp{display:none}.otable .wide{display:none}}
 </style>
 </head>
@@ -189,6 +193,7 @@
   <button data-v="log"><span class="ic">🕘</span>対応履歴</button>
   <button data-v="new"><span class="ic">＋</span>新規受付</button>
   <button data-v="offices"><span class="ic">🏢</span>事業所</button>
+  <button data-v="emps"><span class="ic">👤</span>従業員</button>
   <button data-v="help" id="tabHelp"><span class="ic">🖥</span>受付モニター</button>
   <button data-v="settings" id="tabSettings" hidden><span class="ic">⚙</span>設定</button>
 </nav>
@@ -198,6 +203,7 @@
   <section class="view on" id="v-home">
     <h2>要確認</h2>
     <div class="alerts" id="alerts"></div>
+    <div id="empSoon"></div>
     <div id="checkoutBox"></div>
     <h2>担当者ごとの割り当て</h2>
     <div class="people" id="people"></div>
@@ -294,6 +300,27 @@
     <div class="card" style="overflow:auto"><table class="set-table" id="oCorps"></table></div>
   </section>
 
+  <!-- 従業員マスタ -->
+  <section class="view" id="v-emps">
+    <div class="toolbar">
+      <input type="search" id="eText" placeholder="氏名・フリガナ・管理番号・社員番号・事業所で検索">
+      <select id="eOffice" aria-label="事業所"></select><select id="ePost" aria-label="役職"></select><select id="eDept" aria-label="配属部"></select>
+      <select id="eState" aria-label="状態"><option value="在籍">在籍の人</option><option value="これから入社">これから入社</option><option value="対象外">退職・対象外</option><option value="">すべて</option></select>
+    </div>
+    <div class="toolbar">
+      <span class="hint" id="eCount" style="flex:1"></span>
+      <label class="row hint">いつの内容を見るか<input type="date" id="eDate"></label><button class="btn sm" id="eToday" hidden>今日に戻す</button>
+    </div>
+    <div class="toolbar">
+      <span style="flex:1"></span>
+      <button class="btn sm" id="eLists" hidden>役職・配属部の選択肢</button><button class="btn sm" id="eImport" hidden>⬆ Excelから取り込む</button>
+      <button class="btn sm" id="eCsv">⬇ Excel用に書き出す（CSV）</button><button class="btn pri sm" id="eAdd">＋ 従業員を追加</button>
+    </div>
+    <div class="card" style="padding:0;overflow:auto"><table class="set-table otable" id="eTable"></table></div>
+    <div id="eSoon"></div>
+    <div class="hint" style="margin-top:10px">スマホやパソコンなど、総務が管理する備品を使う社員以上の人の一覧です。異動・昇格・改姓のお知らせが届いたら、名前を押して「変更を登録」で、変わる日と内容を入れておきます。</div>
+  </section>
+
   <!-- 受付モニターの使い方 -->
   <section class="view guide" id="v-help">
     <div class="box"><h3>受付モニターとは</h3>問い合わせが届くと、すぐに音と通知で知らせる小さな窓です。パソコンの画面のすみに、いつも出しておきます。
@@ -347,16 +374,6 @@
       <label class="f">業務区分（1行に1つ）<textarea id="setCategories" style="min-height:120px"></textarea></label>
     </div>
     <div class="row"><button class="btn pri" id="setSave">設定を保存</button><span class="hint" id="mailState"></span></div>
-    <h2 style="margin-top:28px">職員の一覧（フォームで選ぶ名前）</h2>
-    <div class="card">
-      <div class="hint">Excelで「事業所名・社員番号・氏名・ふりがな」の順に列を並べ、見出しの行ごとコピーして、下に貼り付けてください。社員番号とふりがなは空でもかまいません。同じ社員番号の人は上書きされます。事業所名は「事業所」の画面にある名前と同じにしてください（全角・半角のちがいはかまいません）。事業所の追加や修正は「事業所」の画面で行います。</div>
-      <textarea id="mPaste" style="margin-top:8px" aria-label="Excelから貼り付け" placeholder="ここに貼り付け（Ctrl＋V）"></textarea>
-      <label class="row hint" style="margin:8px 0"><input type="checkbox" id="mReplace" style="min-height:0">貼り付けた一覧にいない人は「使わない」にする（全員分を貼り付けたときだけ）</label>
-      <div class="row"><button class="btn" id="mCheck">内容を確認する</button><button class="btn pri" id="mImport" hidden></button></div>
-      <div id="mPreview" class="hint" style="margin-top:8px;white-space:pre-wrap"></div>
-      <div class="row" style="margin-top:14px"><select id="mOffice" aria-label="表示する事業所"></select><span class="hint" id="mCount"></span></div>
-      <div class="mlist"><table class="set-table" id="mTable"></table></div>
-    </div>
   </section>
 </main>
 
@@ -385,6 +402,10 @@
   <h3 id="oTitle"></h3><div id="oBody"></div>
   <div class="row" style="margin-top:16px"><button class="btn pri" id="oSave">保存</button><button class="btn" id="oClose">閉じる</button></div>
 </div></div>
+<div class="modal" id="eModal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+  <h3 id="eTitle"></h3><div id="eBody"></div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="eSave"></button><button class="btn" id="eClose">閉じる</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="loading" id="loading">読み込み中…</div>
 
@@ -394,7 +415,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const GROUPS = { '未処理': ['未振り分け','引継確認待ち'], '対応中': ['対応中','回答待ち'], '処理済み': ['完了'] };
-  const S = { files:{}, master:null, org:null, data:null, tasks:[], me:'', view:'home', group:'未処理', period:'week', log:null, openId:null, panelMode:'view' };
+  const S = { files:{}, org:null, emp:null, data:null, tasks:[], me:'', view:'home', group:'未処理', period:'week', log:null, openId:null, panelMode:'view' };
 
   /* ---------- サーバー呼び出し（Supabase） ---------- */
   const SB_URL = 'https://mljluhifrqxsbpoygrzh.supabase.co';
@@ -425,9 +446,9 @@
       case 'getLog':      return rpc('soumu_get_log', Object.assign(auth(), { p_task: a[0] || '' })).then(r => r.log);
       case 'createTask':  return rpc('soumu_create', Object.assign(auth(), { p: a[0] }));
       case 'updateTask':  return rpc('soumu_update', Object.assign(auth(), { p_id: a[0], p_action: a[1], p: a[2] || {} }));
-      case 'getMaster':   return rpc('soumu_get_master', auth());
-      case 'masterActive':return rpc('soumu_master_active', Object.assign(auth(), { p_kind: a[0], p_id: a[1], p_active: a[2] }));
-      case 'importMaster':return rpc('soumu_import_master', Object.assign(auth(), { p_rows: a[0], p_replace: a[1] }));
+      case 'getEmployees':return rpc('soumu_get_employees', auth());
+      case 'saveEmployee':return rpc('soumu_emp_save', Object.assign(auth(), { p: a[0] }));
+      case 'importEmployees':return rpc('soumu_emp_import', Object.assign(auth(), { p_rows: a[0], p_date: a[1] || null, p_replace: a[2], p_dry: a[3] }));
       case 'getOffices':  return rpc('soumu_get_offices', auth());
       case 'saveOffice':  return rpc('soumu_save_office', Object.assign(auth(), { p: a[0] }));
       case 'saveSettings':return rpc('soumu_save_settings', Object.assign(auth(), { p: a[0] }));
@@ -489,7 +510,7 @@
   });
   function logout(silent){
     CRED = null; localStorage.removeItem(CRED_KEY); sessionStorage.removeItem(CRED_KEY);
-    S.data = null; S.files = {}; S.master = null; S.org = null; $('oModal').hidden = true; closePanel(); $('meMenu').hidden = true; show('home');
+    S.data = null; S.files = {}; S.org = null; S.emp = null; eDate = ''; $('oModal').hidden = $('eModal').hidden = true; $('eBody').innerHTML = $('eTable').innerHTML = $('eSoon').innerHTML = ''; closePanel(); $('meMenu').hidden = true; show('home');
     showLogin(silent ? 'もう一度ログインしてください' : '');
   }
   $('meBtn').addEventListener('click', e => {
@@ -514,6 +535,7 @@
       setupStatic();
       busy(false);
       renderAll(); openHash();
+      call('getEmployees').then(e => { setEmp(e); renderEmpSoon(); }).catch(() => {}); // 予定の件数だけ。出せなくても、受付の仕事は止めない
     }).catch(fail);
   }
   // 受付モニターの「管理画面で開く」から来たとき（…/admin/#受付番号）
@@ -537,7 +559,7 @@
     $('segPeriod').innerHTML = per.map(p => '<button data-p="'+p[0]+'"'+(p[0]===S.period?' class="on"':'')+'>'+p[1]+'</button>').join('');
     $('links').innerHTML = '<a href="../" target="_blank">📨 事業所向け受付ページ</a><a href="../monitor/" target="_blank">🖥 受付モニター</a><a href="#" data-help>受付モニターの使い方</a>' +
       (d.mailReady ? '' : '<span class="hint">（メール通知は未設定です）</span>');
-    $('tabSettings').hidden = $('oAdd').hidden = !d.me.isAdmin;
+    $('tabSettings').hidden = $('oAdd').hidden = $('eImport').hidden = $('eLists').hidden = !d.me.isAdmin;
     if (d.me.isAdmin) renderSettings();
   }
   function fillFilters(){ // 事業所は、一覧にある名前と、受付に残っている名前の両方から選べる
@@ -564,7 +586,7 @@
     S.view = v;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    if (v === 'log') loadLog(); else if (v === 'settings') renderSettings(); else if (v === 'offices') loadOffices(); else renderAll();
+    if (v === 'log') loadLog(); else if (v === 'settings') renderSettings(); else if (v === 'offices') loadOffices(); else if (v === 'emps') loadEmps(); else renderAll();
     window.scrollTo(0,0);
   }
 
@@ -574,7 +596,7 @@
     const open = S.tasks.filter(t => t['状況'] !== '完了').length;
     const b = $('badgeOpen'); const un = S.tasks.filter(t => t['状況'] === '未振り分け').length;
     b.hidden = !un; b.textContent = un;
-    if (S.view === 'home') renderHome();
+    if (S.view === 'home') { renderHome(); renderEmpSoon(); }
     if (S.view === 'list') renderList();
     if (S.view === 'log' && S.log) renderLog();
   }
@@ -967,7 +989,6 @@
     $('setPass').value = ''; $('passState').textContent = d.formPassSet ? '設定済み' : '未設定（決めるまで、フォームは「準備中」と表示されます）';
     $('setBousai').value = (d.bousaiItems || []).map(x => x.name + (x.unit ? ',' + x.unit : '')).join('\n');
     const u = d.uniform || {}; $('setUItems').value = (u.items || []).join('\n'); $('setUColors').value = (u.colors || []).join('\n'); $('setUSizes').value = (u.sizes || []).join('\n');
-    if (S.master) renderMaster(); else call('getMaster').then(m => { S.master = m; renderMaster(); }).catch(fail);
     $('setCategories').value = (d.categories || []).join('\n');
     $('mailState').textContent = d.mailReady ? 'メール通知：有効' : 'メール通知：未設定（送信の仕組みを準備中）';
   }
@@ -1037,17 +1058,153 @@
       base_id:$('o_base_id').value, base:{ name:v('b_name'), corp_id:$('o_b_corp').value, area:v('b_area'), zip:v('b_zip'), address:v('b_address') } };
     if (oCur.id) { p.id = oCur.id; p.seen = oCur.updated_at; }
     busy(true);
-    call('saveOffice', p).then(d => { S.org = d; S.master = null; $('oModal').hidden = true; S.data.offices = d.offices.filter(o => o.active).map(o => o.name);
+    call('saveOffice', p).then(d => { S.org = d; $('oModal').hidden = true; S.data.offices = d.offices.filter(o => o.active).map(o => o.name);
       $('officeList').innerHTML = S.data.offices.map(o => '<option value="'+esc(o)+'">').join(''); fillFilters(); renderOffices(); busy(false); toast('保存しました'); }).catch(fail);
   };
-  $('oCsv').onclick = () => {
+  function csv(name, keys, rows){
     const q = s => { s = String(s == null ? '' : s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const t = [O_KEYS.map(k => q(k[1])).join(',')].concat(officeRows().map(o => O_KEYS.map(k => q(o[k[0]])).join(','))).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type:'text/csv' })); a.download = '事業所一覧_' + todayStr() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  };
+    const t = [keys.map(k => q(k[1])).join(',')].concat(rows.map(o => keys.map(k => q(o[k[0]])).join(','))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type:'text/csv' })); a.download = name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  $('oCsv').onclick = () => csv('事業所一覧_' + todayStr(), O_KEYS, officeRows());
 
-  /* ---------- 職員の一覧（管理者） ---------- */
-  let mRows = null;
+  /* ---------- 従業員マスタ（総務の全員が見る・直す。取り込みと選択肢は管理者） ---------- */
+  const E_F = [['name','氏名'],['kana','フリガナ'],['office_id','所属事業所'],['post','役職'],['dept','配属部'],['corp_id','法人'],['emp_no','社員番号']];
+  let eDate = '', eCur = null, eForm = null;
+  const addDay = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const eFind = (k, id) => S.emp[k].find(x => String(x.id) === String(id)) || {};
+  const eLive = id => S.emp.by[id] || [];
+  // ある日の内容（はじめの登録 → 日付の順に重ねる）。まだ入社していなければ null
+  function eAt(id, date, skip){ const L = eLive(id).filter(h => h.id !== skip && (!h.date || h.date <= date)); return L.some(h => h.base) ? Object.assign({}, ...L.map(h => h.set)) : null; }
+  const eNext = (id, date) => eLive(id).filter(h => h.date && h.date > date);
+  const eVal = (k, v) => k === 'office_id' ? (eFind('offices', v).name || '') : k === 'corp_id' ? (eFind('corps', v).name || '') : (v || '');
+  function eWhen(h){ return !h.date ? 'はじめから' : h.kind === '退職' ? jd(addDay(h.date, -1)) : jd(h.date); }
+  function eWhat(h){ // 変わる項目を「前 → 後」で書く
+    if (h.kind === '退職') return '退職（この日が最終日）';
+    if (h.set.active === false) return '総務の管理から外す';
+    if (h.base) return (h.date ? '入社　' : '登録　') + E_F.filter(f => h.set[f[0]]).map(f => f[1] + '：' + eVal(f[0], h.set[f[0]])).join('／');
+    const L = eLive(h.emp), i = L.indexOf(h), before = Object.assign({}, ...(i < 0 ? [] : L.slice(0, i)).map(x => x.set));
+    return (h.set.active ? '復帰　' : '') + E_F.filter(f => f[0] in h.set).map(f => f[1] + '：' + (i < 0 ? '' : (eVal(f[0], before[f[0]]) || 'なし') + ' → ') + (eVal(f[0], h.set[f[0]]) || 'なし')).join('／');
+  }
+  function setEmp(d){ d.by = {}; d.changes.forEach(h => { if (!h.canceledAt) (d.by[h.emp] = d.by[h.emp] || []).push(h); }); S.emp = d; }
+  function loadEmps(){ busy(true); call('getEmployees').then(d => { setEmp(d); busy(false); renderEmps(); }).catch(fail); }
+  function empRows(all){
+    const t = eDate || S.emp.today, Q = $('eText').value.trim().split(/[\s　]+/).map(nrm).filter(Boolean), st = $('eState').value;
+    return S.emp.employees.map(e => { const s = eAt(e.id, t), first = s || (eLive(e.id)[0] || { set:{} }).set, nx = eNext(e.id, t);
+      return Object.assign({}, first, { id:e.id, code:e.code, office:eVal('office_id', first.office_id), office_code:eFind('offices', first.office_id).code || '', corp:eVal('corp_id', first.corp_id), state:!s ? 'これから入社' : s.active ? '在籍' : '対象外', next:nx }); })
+      .filter(r => all || ((!st || r.state === st) && (!$('eOffice').value || r.office === $('eOffice').value) && (!$('ePost').value || r.post === $('ePost').value) && (!$('eDept').value || r.dept === $('eDept').value) &&
+        Q.every(q => nrm([r.code, r.name, r.kana, r.office, r.office_code, r.corp, r.emp_no, r.post, r.dept].join('|')).includes(q))))
+      .sort((a, b) => (a.kana || a.name).localeCompare(b.kana || b.name, 'ja'));
+  }
+  const nextText = h => '<b>' + (h.kind === '退職' ? eWhen(h) : jd(h.date) + ' から') + '</b>　' + esc(eWhat(h));
+  function renderEmps(){
+    if (!S.emp) return;
+    const t = eDate || S.emp.today, A = empRows(true), uq = k => Array.from(new Set(A.map(r => r[k]).filter(Boolean)));
+    fillSel('eOffice', '事業所', S.emp.offices.map(o => o.name).filter(n => uq('office').includes(n))); fillSel('ePost', '役職', S.emp.posts.filter(p => uq('post').includes(p))); fillSel('eDept', '配属部', S.emp.depts.filter(p => uq('dept').includes(p)));
+    const R = empRows();
+    $('eDate').value = eDate; $('eToday').hidden = !eDate;
+    $('eCount').innerHTML = (eDate ? '<b style="color:var(--amb)">' + jd(eDate) + ' 時点</b>の内容　' : '今日（' + jd(t) + '）の内容　') + R.length + '人';
+    const soon = S.emp.changes.filter(h => !h.canceledAt && h.date && h.date > S.emp.today).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id);
+    $('eSoon').innerHTML = '<h2>これから変わる人（'+soon.length+'件）</h2>' + (soon.length ? '<div class="card" style="padding:0;max-height:260px;overflow:auto"><table class="set-table otable">' + soon.map(h => '<tr data-e="'+h.emp+'" tabindex="0"><td><b>'+esc((eAt(h.emp, h.date) || {}).name || h.set.name)+'</b><span class="hint">'+esc(eFind('employees', h.emp).code)+'</span></td><td>'+nextText(h)+'</td></tr>').join('') + '</table></div>' : '<div class="hint">登録されている予定はありません</div>');
+    $('eTable').innerHTML = '<tr><th>氏名</th><th>所属事業所</th><th class="wide">役職</th><th class="wide">配属部</th><th class="wide">予定</th></tr>' + (R.map(r =>
+      '<tr data-e="'+r.id+'" tabindex="0"><td><b>'+esc(r.name)+'</b><span class="hint">'+esc([r.code, r.kana].filter(Boolean).join('　'))+'</span>'+(r.state === '在籍' ? '' : ' <span class="chip st-完了">'+r.state+'</span>')+'</td><td>'+esc(r.office)+'</td><td class="wide">'+esc(r.post)+'</td><td class="wide">'+esc(r.dept)+'</td><td class="wide hint">'+(r.next.length ? esc(eWhen(r.next[0]) + (r.next[0].kind === '退職' ? ' 退職' : ' ' + (r.next[0].base ? '入社' : '変更')) + (r.next.length > 1 ? ' ほか' + (r.next.length - 1) + '件' : '')) : '')+'</td></tr>').join('') || '<tr><td colspan="5" class="empty">あてはまる人がいません</td></tr>');
+  }
+  ['eText','eOffice','ePost','eDept','eState'].forEach(i => $(i).addEventListener('input', renderEmps));
+  $('eDate').addEventListener('change', () => { eDate = $('eDate').value === (S.emp || {}).today ? '' : $('eDate').value; renderEmps(); });
+  $('eToday').onclick = () => { eDate = ''; renderEmps(); };
+  const openE = e => { const r = e.target.closest('[data-e]'); if (r) openEmp(r.dataset.e); };
+  ['eTable','eSoon'].forEach(i => { $(i).addEventListener('click', openE); $(i).addEventListener('keydown', e => { if (e.key === 'Enter') openE(e); }); });
+  const eModal = (title, html, save) => { $('eTitle').textContent = title; $('eBody').innerHTML = html; $('eSave').hidden = !save; $('eSave').textContent = save || ''; $('eModal').hidden = false; $('eModal').firstElementChild.scrollTop = 0; };
+  function openEmp(id){ // 1人の画面：今の内容と履歴
+    eCur = +id; eForm = null; const s = eAt(eCur, S.emp.today), L = eLive(eCur), v = s || L[0].set, code = eFind('employees', eCur).code;
+    const dead = S.emp.changes.filter(h => h.emp === eCur && h.canceledAt);
+    eModal([code, v.name].filter(Boolean).join('　'), '<div class="hint" style="margin-bottom:6px">' + (!s ? 'まだ入社していません（予定の内容）' : s.active ? '今日（' + jd(S.emp.today) + '）の内容' : '今は対象外です（最後の内容）') + '</div><dl class="kv">' + E_F.map(f => '<dt>'+f[1]+'</dt><dd>'+(esc(eVal(f[0], v[f[0]])) || '―')+'</dd>').join('') + '</dl>' +
+      '<div class="row" style="margin:12px 0"><button class="btn pri" data-ea="change">＋ 変更を登録</button>' + (s && s.active ? '<button class="btn" data-ea="leave">退職・対象外</button>' : s ? '<button class="btn" data-ea="back">復帰</button>' : '') + '</div>' +
+      '<h4>履歴と予定</h4><div class="ehist">' + L.slice().reverse().map(h => { const f = h.date && h.date > S.emp.today; return '<div class="eh'+(f ? ' soon' : '')+'"><div class="row"><b>'+eWhen(h)+'</b>'+(f ? '<span class="chip st-対応中">予定</span>' : '')+'<span style="flex:1"></span>' +
+        '<button class="btn sm" data-ea="edit" data-h="'+h.id+'">直す</button>'+(h.base ? '' : '<button class="btn sm" data-ea="cancel" data-h="'+h.id+'">取り消す</button>')+'</div><div>'+esc(eWhat(h))+'</div><div class="hint">'+esc([h.memo, h.kind === '取り込み' ? 'Excelの取り込み' : '', '登録：' + h.by + '　' + h.at].filter(Boolean).join('　'))+'</div></div>'; }).join('') + '</div>' +
+      (dead.length ? '<details style="margin-top:10px"><summary class="hint">直す前・取り消した記録（'+dead.length+'件）</summary>' + dead.map(h => '<div class="hint" style="margin:6px 0">'+esc(eWhen(h)+'　'+eWhat(h)+(h.memo ? '　' + h.memo : '')+'（取り消し：'+h.canceledBy+'　'+h.canceledAt+'）')+'</div>').join('') + '</details>' : ''));
+  }
+  const opt = (L, v, none) => '<option value="">'+none+'</option>' + L.map(x => '<option value="'+esc(x[0])+'"'+(String(x[0]) === String(v == null ? '' : v) ? ' selected' : '')+'>'+esc(x[1])+'</option>').join('');
+  function eFields(v){
+    const of = S.emp.offices.filter(o => o.active || o.id === v.office_id).map(o => [o.id, [o.code, o.name].filter(Boolean).join(' ')]);
+    return '<label class="f">氏名<input type="text" id="e_name" maxlength="60" autocomplete="off"></label><label class="f">フリガナ<input type="text" id="e_kana" maxlength="60" autocomplete="off"></label>' +
+      '<label class="f full">所属事業所<select id="e_office_id">'+opt(of, v.office_id, '選んでください')+'</select></label>' +
+      '<label class="f">役職<select id="e_post">'+opt(S.emp.posts.map(x => [x, x]), v.post, 'なし')+'</select></label><label class="f">配属部<select id="e_dept">'+opt(S.emp.depts.map(x => [x, x]), v.dept, 'なし')+'</select></label>' +
+      '<label class="f">法人（社員番号を出している会社）<select id="e_corp_id">'+opt(S.emp.corps.map(c => [c.id, c.name]), v.corp_id, 'なし')+'</select></label><label class="f">社員番号<input type="text" id="e_emp_no" maxlength="30" autocomplete="off"></label>';
+  }
+  const ePut = (v, only) => E_F.forEach(f => { const el = $('e_' + f[0]); if (!only || !el.dataset.d) el.value = v[f[0]] == null ? '' : v[f[0]]; });
+  const eMark = () => { const s = eForm.base(); E_F.forEach(f => $('e_' + f[0]).classList.toggle('chg', String(s[f[0]] == null ? '' : s[f[0]]) !== $('e_' + f[0]).value.trim())); };
+  function eTip(){ const d = $('e_date').value, t = S.emp.today, L = eForm.id ? eLive(eForm.id).filter(h => h.id !== eForm.skip && d && h.date > d && !h.base) : [];
+    $('e_tip').textContent = (!d ? '' : d > t ? '⏰ ' + jd(d) + ' になると、自動で切り替わります。それまでは今の内容のままです。' : d === t ? 'この変更は、保存するとすぐ反映されます。' : '過去の日付です。保存するとすぐ反映されます。') + (L.length ? '\n⚠ このあとの日付にも変更があります（' + L.map(h => jd(h.date)).join('・') + '）。同じ項目は、あとの日付の内容が優先されます。' : ''); }
+  function openChange(kind, h){ // 変更・復帰の入力。h があれば直す
+    const id = eCur, skip = h ? h.id : 0, base = () => eAt(id, $('e_date').value || S.emp.today, skip) || eLive(id)[0].set, s0 = eAt(id, h ? h.date : S.emp.today, skip) || eLive(id)[0].set;
+    eForm = { kind:kind, id:id, skip:skip, base:base };
+    eModal((h ? '変更を直す' : kind === '復帰' ? '復帰を登録' : '変更を登録') + '：' + s0.name, '<div class="form"><label class="f full"><b>いつから変わりますか</b><input type="date" id="e_date" value="'+(h ? h.date : '')+'"></label><div class="full hint" id="e_tip" style="white-space:pre-wrap"></div><div class="full hint">変わるところだけ直してください。直したところは色が変わります。</div>' + eFields(Object.assign({}, s0, h ? h.set : {})) +
+      '<label class="f full">メモ（お知らせの内容・兼務など）<input type="text" id="e_memo" maxlength="300" value="'+esc(h ? h.memo : '')+'" autocomplete="off"></label></div>', '保存');
+    ePut(s0); if (h) E_F.forEach(f => { if (f[0] in h.set) { const el = $('e_' + f[0]); el.value = h.set[f[0]] == null ? '' : h.set[f[0]]; el.dataset.d = 1; } });
+    E_F.forEach(f => $('e_' + f[0]).addEventListener('input', ev => { ev.target.dataset.d = 1; eMark(); }));
+    $('e_date').addEventListener('input', () => { ePut(base(), true); eMark(); eTip(); }); eMark(); eTip(); $('e_date').focus();
+  }
+  function openLeave(h){
+    const s0 = eAt(eCur, S.emp.today) || eLive(eCur)[0].set, k = h ? h.kind : '退職'; eForm = { kind:'leave', id:eCur, skip:h ? h.id : 0 };
+    eModal('退職・対象外：' + s0.name, '<div class="form"><label class="f full">種類<select id="e_kind"><option>退職</option><option value="対象外">対象外（在籍しているが、総務の備品を使わなくなった）</option></select></label><label class="f full"><b id="e_dl"></b><input type="date" id="e_date"></label><div class="full hint" id="e_tip"></div><label class="f full">メモ<input type="text" id="e_memo" maxlength="300" value="'+esc(h ? h.memo : '')+'" autocomplete="off"></label></div>', '保存');
+    const lab = () => { const r = $('e_kind').value === '退職'; $('e_dl').textContent = r ? '最後の在籍日（退職日）' : 'いつから外しますか'; const d = $('e_date').value; $('e_tip').textContent = d ? jd(r ? addDay(d, 1) : d) + ' から一覧とフォームに出なくなります。記録は残ります。' : ''; };
+    $('e_kind').value = k === '退職' ? k : '対象外'; if (h) $('e_date').value = k === '退職' ? addDay(h.date, -1) : h.date; $('e_kind').onchange = lab; $('e_date').oninput = lab; lab();
+  }
+  function openBase(h){ // 新しい人の登録／はじめの登録を直す
+    const v = h ? h.set : {}; eForm = { kind:h ? 'base' : 'add', id:h ? eCur : 0, base:() => v };
+    eModal(h ? 'はじめの登録を直す：' + v.name : '従業員を追加（管理番号は自動で付きます）', '<div class="form"><label class="f full">入社日（前からいる人は空のまま）<input type="date" id="e_date" value="'+((h && h.date) || '')+'"></label><div class="full hint">先の日付を入れると、その日から一覧とフォームに出ます。</div>' + eFields(v) + '<label class="f full">メモ<input type="text" id="e_memo" maxlength="300" value="'+esc(h ? h.memo : '')+'" autocomplete="off"></label></div>' + (h ? '<div class="hint" style="margin-top:8px">入力まちがいを直すときに使います。異動や改姓は「変更を登録」を使ってください。</div>' : ''), '保存');
+    ePut(v); if (!h) $('e_office_id').addEventListener('change', () => { const c = eFind('offices', $('e_office_id').value).corp_id; if (!$('e_corp_id').dataset.d) $('e_corp_id').value = c || ''; }); $('e_corp_id').addEventListener('change', () => { $('e_corp_id').dataset.d = 1; }); $('e_name').focus();
+  }
+  function openLists(){ eForm = { kind:'lists' }; eModal('役職・配属部の選択肢', '<div class="hint" style="margin-bottom:8px">1行に1つ。並べた順に出ます。</div><div class="form"><label class="f">役職<textarea id="e_posts" style="min-height:220px">'+esc(S.emp.posts.join('\n'))+'</textarea></label><label class="f">配属部<textarea id="e_depts" style="min-height:220px">'+esc(S.emp.depts.join('\n'))+'</textarea></label></div>', '保存'); }
+  function saveEmp(p, msg){ busy(true); return call('saveEmployee', p).then(d => { setEmp(d); busy(false); renderEmps(); toast(msg); if (d.saved) openEmp(d.saved); else $('eModal').hidden = true; }).catch(fail); }
+  $('eBody').addEventListener('click', e => { const b = e.target.closest('[data-ea]'); if (!b) return; const h = S.emp.changes.find(x => x.id === +b.dataset.h), a = b.dataset.ea;
+    if (a === 'change') openChange('変更'); else if (a === 'back') openChange('復帰'); else if (a === 'leave') openLeave();
+    else if (a === 'edit') { if (h.base) openBase(h); else if (h.set.active === false) openLeave(h); else openChange(h.set.active ? '復帰' : '変更', h); }
+    else if (a === 'cancel' && confirm(eWhen(h) + '　' + eWhat(h) + '\n\nこの記録を取り消しますか？')) saveEmp({ action:'cancel', entry:h.id }, '取り消しました'); });
+  $('eClose').onclick = () => { if (eForm && eForm.id) openEmp(eForm.id); else $('eModal').hidden = true; };
+  $('eSave').onclick = () => {
+    const f = eForm, g = i => $(i).value.trim();
+    if (f.kind === 'import') return runImport();
+    if (f.kind === 'lists') { const L = i => Array.from(new Set($(i).value.split('\n').map(x => x.trim()).filter(Boolean))); return saveEmp({ action:'lists', posts:L('e_posts'), depts:L('e_depts') }, '保存しました'); }
+    const d = g('e_date'), memo = g('e_memo');
+    if (f.kind === 'leave') { if (!d) return toast('日付を入れてください', true); const r = g('e_kind') === '退職'; return saveEmp({ action:'change', id:f.id, kind:g('e_kind'), date:r ? addDay(d, 1) : d, memo:memo, replace:f.skip || '' }, '登録しました'); }
+    const set = {}, s = f.base(); E_F.forEach(k => { const v = g('e_' + k[0]); if (f.kind === 'add' || v !== String(s[k[0]] == null ? '' : s[k[0]])) set[k[0]] = v; });
+    if (('name' in set || f.kind === 'add') && !g('e_name')) return toast('氏名を入れてください', true);
+    if (!g('e_office_id')) return toast('所属事業所を選んでください', true);
+    const same = g('e_emp_no') && S.emp.employees.find(x => x.id !== f.id && (z => z && z.active && z.emp_no === g('e_emp_no') && String(z.corp_id || '') === g('e_corp_id'))(eAt(x.id, S.emp.today)));
+    if (same && (f.kind === 'add' || 'emp_no' in set || 'corp_id' in set) && !confirm('同じ法人・同じ社員番号の人がいます：' + eAt(same.id, S.emp.today).name + '\nこのまま保存しますか？')) return;
+    if (f.kind === 'add' || f.kind === 'base') return saveEmp({ action:f.kind, id:f.id || '', date:d, set:set, memo:memo }, '保存しました');
+    if (!d) return toast('いつから変わるかを入れてください', true);
+    if (!Object.keys(set).length && f.kind !== '復帰') return toast('変わるところを直してください', true);
+    saveEmp({ action:'change', id:f.id, kind:f.kind, date:d, set:set, memo:memo, replace:f.skip || '' }, d > S.emp.today ? jd(d) + ' からの変更を登録しました' : '変更しました');
+  };
+  $('eAdd').onclick = () => S.emp && openBase(); $('eLists').onclick = () => S.emp && openLists();
+  $('eCsv').onclick = () => { if (!S.emp) return; csv('従業員一覧_' + (eDate || S.emp.today), [['code','管理番号'],['corp','法人'],['emp_no','社員番号'],['name','氏名'],['kana','フリガナ'],['office_code','事業所番号'],['office','所属事業所'],['post','役職'],['dept','配属部'],['state','状態'],['plan','予定']], empRows().map(r => Object.assign(r, { plan:r.next.map(h => eWhen(h) + ' ' + eWhat(h)).join(' ｜ ') }))); };
+  // Excel からの取り込み
+  const I_COL = [['code',/管理番号/,'管理番号'],['corp',/法人|会社/,'法人'],['no',/社員番号|社員No|社員コード|従業員番号|^番号$/i,'社員番号'],['name',/^(氏名|名前|お名前|職員名|社員名|従業員名)$/,'氏名'],['kana',/フリガナ|ふりがな|カナ|かな/,'フリガナ'],['office',/所属事業所|事業所名?$|^所属$/,'所属事業所'],['post',/役職/,'役職'],['dept',/配属|部署/,'配属部']];
+  let iRows = null;
+  function openImport(){ eForm = { kind:'import' }; iRows = null;
+    eModal('Excelから取り込む', '<div class="hint">1行目に見出し（<b>法人・社員番号・氏名・フリガナ・所属事業所・役職・配属部</b>）がある表を、見出しの行ごとコピーして貼り付けてください。列の順番は自由です。氏名と所属事業所は必ず入れてください。<br>対象は、スマホやパソコンなど総務の備品を使う社員以上の人です。空の欄は、今の内容のまま変えません。</div>' +
+      '<textarea id="iPaste" style="margin-top:8px;min-height:140px" aria-label="Excelから貼り付け" placeholder="ここに貼り付け（Ctrl＋V）"></textarea><div class="form" style="margin-top:8px"><label class="f">いつの内容ですか<input type="date" id="iDate" value="'+S.emp.today+'"></label></div>' +
+      '<label class="row hint" style="margin:8px 0"><input type="checkbox" id="iReplace" style="min-height:0">貼り付けた一覧にいない人は「対象外」にする（全員分を貼り付けたときだけ）</label><button class="btn" id="iCheck">内容を確認する</button><div id="iPreview" style="margin-top:10px;white-space:pre-wrap;font-size:14px"></div>');
+    const reset = () => { iRows = null; $('eSave').hidden = true; $('iPreview').textContent = ''; }; ['iPaste','iDate','iReplace'].forEach(i => $(i).addEventListener('input', reset));
+    $('iCheck').onclick = () => { reset(); const R = parsePaste($('iPaste').value); if (R.length < 2) return toast('見出しの行と、1人分以上を貼り付けてください', true);
+      const ix = I_COL.map(c => R[0].findIndex(h => c[1].test(h.replace(/\s/g, '')))); if (ix[3] < 0 || ix[5] < 0) return toast('1行目に「氏名」と「所属事業所」の見出しが必要です', true);
+      const rows = R.slice(1).map(r => { const o = {}; I_COL.forEach((c, i) => { o[c[0]] = ix[i] < 0 ? '' : r[ix[i]] || ''; }); return o; });
+      busy(true); call('importEmployees', rows, $('iDate').value, $('iReplace').checked, true).then(d => { busy(false); const cut = (L, n) => L.slice(0, n).map(x => '　・' + x).join('\n') + (L.length > n ? '\n　ほか' + (L.length - n) + '件' : '');
+        $('iPreview').textContent = '読み取った列：' + I_COL.filter((c, i) => ix[i] >= 0).map(c => c[2]).join('・') + '\n' + rows.length + '人のうち　新しく追加 ' + d.added + '人／内容が変わる ' + d.updated + '人／変わらない ' + d.same + '人' + (d.off ? '／対象外にする ' + d.off + '人' : '') +
+          (d.changedNames.length ? '\n\n内容が変わる人\n' + cut(d.changedNames, 10) : '') + (d.newPosts.length ? '\n\n選択肢に追加する役職：' + d.newPosts.join('・') : '') + (d.newDepts.length ? '\n選択肢に追加する配属部：' + d.newDepts.join('・') : '') +
+          (d.warns.length ? '\n\n⚠ 確かめてください\n' + cut(d.warns, 20) : '') + (d.errors.length ? '\n\n❌ 直してから、もう一度貼り付けてください\n' + cut(d.errors, 20) : '');
+        if (!d.errors.length && d.added + d.updated + d.off) { iRows = rows; $('eSave').hidden = false; $('eSave').textContent = 'この内容で取り込む'; } }).catch(fail); };
+  }
+  function runImport(){ if (!iRows) return; busy(true); call('importEmployees', iRows, $('iDate').value, $('iReplace').checked, false).then(d => { busy(false); if (d.dry) return toast('ほかの人の変更と重なりました。もう一度「内容を確認する」を押してください', true);
+    setEmp(d); $('eModal').hidden = true; renderEmps(); toast('取り込みました（追加 '+d.added+'人・変更 '+d.updated+'人・対象外 '+d.off+'人）'); }).catch(fail); }
+  $('eImport').onclick = () => S.emp && openImport();
+  // ホーム：30日以内に変わる人
+  function renderEmpSoon(){ const L = S.emp ? S.emp.changes.filter(h => !h.canceledAt && h.date && h.date > S.emp.today && h.date <= addDay(S.emp.today, 30)).length : 0;
+    $('empSoon').innerHTML = L ? '<button class="btn" id="empSoonBtn" style="margin-top:10px">👤 30日以内に変わる従業員：'+L+'件</button>' : ''; if (L) $('empSoonBtn').onclick = () => show('emps'); }
+
   function parsePaste(txt){ // Excelからの貼り付け（タブ区切り。セル内の改行は "…" で囲まれる）
     const rows = []; let row = [], c = '', q = false;
     for (let i = 0; i < txt.length; i++) { const ch = txt[i];
@@ -1055,38 +1212,8 @@
       else if (ch === '"' && c === '') q = true; else if (ch === '\t') { row.push(c); c = ''; }
       else if (ch === '\n') { row.push(c); rows.push(row); row = []; c = ''; } else if (ch !== '\r') c += ch; }
     row.push(c); rows.push(row);
-    const R = rows.map(r => r.map(x => x.replace(/[\s　]+/g, ' ').trim())).filter(r => r.some(Boolean)); if (!R.length) return [];
-    let ix = { office:0, no:1, name:2, kana:3 }; const H = R[0], find = re => H.findIndex(h => re.test(h));
-    const o = find(/事業所|所属|拠点/), n = find(/^(氏名|名前|お名前|職員名|社員名|従業員名)$/);
-    if (o >= 0 && n >= 0) { ix = { office:o, no:find(/番号|コード|No/i), name:n, kana:find(/ふりがな|フリガナ|カナ|かな/) }; R.shift(); }
-    return R.map(r => ({ office:r[ix.office] || '', no:ix.no < 0 ? '' : r[ix.no] || '', name:r[ix.name] || '', kana:ix.kana < 0 ? '' : r[ix.kana] || '' }));
+    return rows.map(r => r.map(x => x.replace(/[\s　]+/g, ' ').trim())).filter(r => r.some(Boolean));
   }
-  const resetImport = () => { mRows = null; $('mImport').hidden = true; $('mPreview').textContent = ''; };
-  $('mPaste').addEventListener('input', resetImport); $('mReplace').addEventListener('change', resetImport);
-  $('mCheck').onclick = () => {
-    const r = parsePaste($('mPaste').value); resetImport(); if (!r.length) return toast('Excelの内容を貼り付けてください', true);
-    const bad = r.map((x, i) => x.office ? 0 : i + 1).filter(Boolean), of = new Set(r.map(x => x.office));
-    const nos = r.map(x => x.no).filter(Boolean), dup = nos.filter((x, i) => nos.indexOf(x) !== i);
-    $('mPreview').textContent = '事業所 ' + of.size + 'か所・職員 ' + r.filter(x => x.name).length + '人\nはじめの3行：\n' + r.slice(0, 3).map(x => '　事業所「'+x.office+'」　番号「'+x.no+'」　氏名「'+x.name+'」　ふりがな「'+x.kana+'」').join('\n') +
-      (bad.length ? '\n⚠ 事業所名が空の行があります（' + bad.slice(0, 10).join('・') + '行目）。直してから貼り直してください。' : '') + (dup.length ? '\n⚠ 同じ社員番号が2回以上あります（' + dup.slice(0, 5).join('・') + '）。直してから貼り直してください。' : '');
-    if (bad.length || dup.length) return;
-    mRows = r; $('mImport').hidden = false; $('mImport').textContent = 'この内容で取り込む' + ($('mReplace').checked ? '（いない人は「使わない」に）' : '');
-  };
-  $('mImport').onclick = () => { if (!mRows) return; busy(true);
-    call('importMaster', mRows, $('mReplace').checked).then(m => { S.master = m; $('mPaste').value = ''; $('mReplace').checked = false; resetImport(); return masterChanged('取り込みました（追加 '+m.added+'人・更新 '+m.updated+'人・使わないに変更 '+m.off+'人）'); }).catch(fail); };
-  function masterChanged(msg){ // 事業所の選択肢だけ入れ替える（設定の書きかけは残す）
-    S.data.offices = S.master.offices.filter(o => o.active).map(o => o.name); $('officeList').innerHTML = S.data.offices.map(o => '<option value="'+esc(o)+'">').join('');
-    S.org = null; fillFilters(); renderMaster(); busy(false); toast(msg); }
-  function renderMaster(){
-    const m = S.master, v = $('mOffice').value;
-    $('mOffice').innerHTML = '<option value="">事業所の一覧</option>' + m.offices.map(o => '<option value="'+o.id+'">'+esc(o.name)+'</option>').join(''); $('mOffice').value = v; if ($('mOffice').selectedIndex < 0) $('mOffice').value = '';
-    $('mCount').textContent = '使っている事業所 ' + m.offices.filter(o => o.active).length + 'か所・職員 ' + m.employees.filter(e => e.active).length + '人';
-    const sw = (k, x) => '<button class="btn sm" data-mk="'+k+'" data-mi="'+x.id+'" data-mo="'+(x.active ? 0 : 1)+'">'+(x.active ? '使わないにする' : '使うに戻す')+'</button>', st = x => x.active ? '' : ' <span class="chip st-完了">使わない</span>';
-    $('mTable').innerHTML = $('mOffice').value ? '<tr><th>番号</th><th>氏名</th><th></th></tr>' + m.employees.filter(e => String(e.office) === $('mOffice').value).map(e => '<tr><td>'+esc(e.no)+'</td><td>'+esc(e.name)+st(e)+'<br><span class="hint">'+esc(e.kana)+'</span></td><td>'+sw('employee', e)+'</td></tr>').join('')
-      : '<tr><th>事業所</th><th>職員</th><th></th></tr>' + m.offices.map(o => '<tr><td>'+esc(o.name)+st(o)+'</td><td>'+m.employees.filter(e => e.office === o.id && e.active).length+'人</td><td>'+sw('office', o)+'</td></tr>').join('');
-  }
-  $('mOffice').addEventListener('change', renderMaster);
-  $('mTable').addEventListener('click', e => { const b = e.target.closest('[data-mk]'); if (!b) return; busy(true); call('masterActive', b.dataset.mk, +b.dataset.mi, b.dataset.mo === '1').then(m => { S.master = m; masterChanged('変更しました'); }).catch(fail); });
 
   /* ---------- 更新 ---------- */
   function refresh(quiet){
@@ -1099,7 +1226,7 @@
     }).catch(e => { if (!quiet) fail(e); });
   }
   $('refreshBtn').onclick = () => refresh(false);
-  setInterval(() => { if (document.visibilityState === 'visible' && S.data && S.view !== 'settings' && S.view !== 'help' && S.view !== 'offices' && S.view !== 'new' && S.panelMode === 'view' && !$('panel').contains(document.activeElement)) refresh(true); }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible' && S.data && S.view !== 'settings' && S.view !== 'help' && S.view !== 'offices' && S.view !== 'emps' && S.view !== 'new' && S.panelMode === 'view' && !$('panel').contains(document.activeElement)) refresh(true); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data) refresh(true); });
 
   init();
