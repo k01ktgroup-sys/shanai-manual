@@ -279,7 +279,7 @@
   <!-- 事業所マスタ -->
   <section class="view" id="v-offices">
     <div class="toolbar">
-      <input type="search" id="oText" placeholder="事業所名・拠点・住所・電話・番号・管理者で検索">
+      <input type="search" id="oText" placeholder="事業所名・管理番号・拠点・住所・電話・管理者で検索">
       <select id="oCorp" aria-label="法人"></select>
       <select id="oService" aria-label="事業内容"></select>
       <label class="row hint"><input type="checkbox" id="oOff" style="min-height:0">使わない事業所も出す</label>
@@ -989,14 +989,14 @@
   const nrm = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[\s　]+/g, '');
   const byId = (k, id) => S.org[k].find(x => String(x.id) === String(id)) || {};
   const jd = d => d ? d.slice(0,4) + '/' + (+d.slice(5,7)) + '/' + (+d.slice(8,10)) : '';
-  const O_KEYS = [['corp','法人'],['area','地域'],['base','拠点'],['service','事業内容'],['name','事業所名'],['zip','郵便番号'],['address','住所'],['tel','電話'],['fax','FAX'],['mail','メール'],['started','事業開始日'],['care_no','介護事業所番号'],['manager','管理者'],['director','所長'],['note','備考'],['use','使用']];
-  function flat(o){ const b = byId('bases', o.base_id), c = byId('corps', b.corp_id); return Object.assign({}, o, { corp:c.name || '', area:b.area || '', base:b.name || '', zip:b.zip || '', address:b.address || '', started:jd(o.started), use:o.active ? '使う' : '使わない' }); }
+  const O_KEYS = [['code','管理番号'],['base_code','拠点番号'],['corp','法人'],['area','地域'],['base','拠点'],['service','事業内容'],['name','事業所名'],['zip','郵便番号'],['address','住所'],['tel','電話'],['fax','FAX'],['mail','メール'],['started','事業開始日'],['care_no','介護事業所番号'],['manager','管理者'],['director','所長'],['note','備考'],['use','使用']];
+  function flat(o){ const b = byId('bases', o.base_id), c = byId('corps', b.corp_id); return Object.assign({}, o, { corp:c.name || '', area:b.area || '', base:b.name || '', base_code:b.code || '', zip:b.zip || '', address:b.address || '', started:jd(o.started), use:o.active ? '使う' : '使わない' }); }
   function loadOffices(){ busy(true); call('getOffices').then(d => { S.org = d; busy(false); renderOffices(); }).catch(fail); }
   function fillSel(id, label, list){ const v = $(id).value; $(id).innerHTML = '<option value="">'+label+'：すべて</option>' + list.map(x => '<option>'+esc(x)+'</option>').join(''); $(id).value = v; if ($(id).selectedIndex < 0) $(id).value = ''; }
   function officeRows(){
     const Q = $('oText').value.trim().split(/[\s　]+/).map(nrm).filter(Boolean), c = $('oCorp').value, s = $('oService').value, off = $('oOff').checked;
     return S.org.offices.map(flat).filter(o => (off || o.active) && (!c || o.corp === c) && (!s || o.service === s) &&
-      Q.every(q => nrm([o.name,o.base,o.area,o.corp,o.service,o.zip,o.address,o.tel,o.fax,o.mail,o.care_no,o.manager,o.director,o.note].join('|')).includes(q) || (/^[\d-]+$/.test(q) && (o.tel + '|' + o.fax + '|' + o.care_no).replace(/-/g,'').includes(q.replace(/-/g,'')))));
+      Q.every(q => nrm([o.code,o.base_code,o.name,o.base,o.area,o.corp,o.service,o.zip,o.address,o.tel,o.fax,o.mail,o.care_no,o.manager,o.director,o.note].join('|')).includes(q) || (/^[\d-]+$/.test(q) && (o.tel + '|' + o.fax + '|' + o.care_no).replace(/-/g,'').includes(q.replace(/-/g,'')))));
   }
   function renderOffices(){
     if (!S.org) return;
@@ -1005,8 +1005,8 @@
     const R = officeRows(); let last = null;
     $('oCount').textContent = R.length + ' 事業所・' + new Set(R.map(o => o.base_id)).size + ' 拠点';
     $('oTable').innerHTML = '<tr><th>事業所</th><th>電話</th><th class="wide">管理者</th><th class="wide">介護事業所番号</th></tr>' + (R.map(o => {
-      const h = o.base_id !== last ? '<tr class="grp"><td colspan="4">📍 '+esc(o.base || '拠点なし')+'　<span class="hint">'+esc([o.corp, o.address].filter(Boolean).join('　'))+'</span></td></tr>' : ''; last = o.base_id;
-      return h + '<tr data-o="'+o.id+'" tabindex="0"><td><b>'+esc(o.name)+'</b><span class="hint">'+esc(o.service)+'</span>'+(o.active ? '' : ' <span class="chip st-完了">使わない</span>')+'</td><td>'+esc(o.tel)+'</td><td class="wide">'+esc(o.manager)+'</td><td class="wide">'+esc(o.care_no)+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">あてはまる事業所がありません</td></tr>');
+      const h = o.base_id !== last ? '<tr class="grp"><td colspan="4">📍 '+esc([o.base_code, o.base].filter(Boolean).join(' ') || '拠点なし')+'　<span class="hint">'+esc([o.corp, o.address].filter(Boolean).join('　'))+'</span></td></tr>' : ''; last = o.base_id;
+      return h + '<tr data-o="'+o.id+'" tabindex="0"><td><b>'+esc(o.name)+'</b><span class="hint">'+esc([o.code, o.service].filter(Boolean).join('　'))+'</span>'+(o.active ? '' : ' <span class="chip st-完了">使わない</span>')+'</td><td>'+esc(o.tel)+'</td><td class="wide">'+esc(o.manager)+'</td><td class="wide">'+esc(o.care_no)+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">あてはまる事業所がありません</td></tr>');
     $('oCorps').innerHTML = '<tr><th>法人名</th><th>住所</th><th>電話</th><th>FAX</th><th>設立</th><th>代表取締役</th><th>資本金</th></tr>' + S.org.corps.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc([c.zip && '〒' + c.zip, c.address].filter(Boolean).join(' '))+'</td><td>'+esc(c.tel)+'</td><td>'+esc(c.fax)+'</td><td>'+esc(jd(c.founded))+'</td><td>'+esc(c.president)+'</td><td>'+esc(c.capital)+'</td></tr>').join('');
   }
   ['oText','oCorp','oService','oOff'].forEach(i => $(i).addEventListener('input', renderOffices));
@@ -1015,13 +1015,13 @@
   let oCur = null;
   function openOffice(id){
     const o = oCur = id ? byId('offices', id) : { active:true }, f = id ? flat(o) : {}, adm = S.data.me.isAdmin;
-    $('oTitle').textContent = id ? o.name : '事業所を追加'; $('oSave').hidden = !adm;
+    $('oTitle').textContent = id ? [o.code, o.name].filter(Boolean).join('　') : '事業所を追加（管理番号は自動で付きます）'; $('oSave').hidden = !adm;
     if (!adm) { $('oBody').innerHTML = '<dl class="kv">' + O_KEYS.filter(k => k[0] !== 'name').map(k => '<dt>'+k[1]+'</dt><dd>'+(esc(f[k[0]]) || '―')+'</dd>').join('') + '</dl>'; $('oModal').hidden = false; return; }
     const inp = (k, l, v, full, type) => '<label class="f'+(full ? ' full' : '')+'">'+l+'<input type="'+(type || 'text')+'" id="o_'+k+'" value="'+esc(v)+'" autocomplete="off"></label>';
     $('oBody').innerHTML = '<div class="form">' + inp('name','事業所名（正式な名前）',o.name,1) + '<label class="f">事業内容<input type="text" id="o_service" list="oServices" value="'+esc(o.service)+'" autocomplete="off"><datalist id="oServices">'+Array.from(new Set(S.org.offices.map(x => x.service).filter(Boolean))).map(s => '<option value="'+esc(s)+'">').join('')+'</datalist></label>' +
       inp('care_no','介護事業所番号（数字10けた）',o.care_no) + inp('tel','電話',o.tel) + inp('fax','FAX',o.fax) + inp('mail','メール',o.mail) + inp('started','事業開始日',o.started,0,'date') + inp('manager','管理者',o.manager) + inp('director','所長',o.director) + inp('note','備考',o.note,1) +
       '<label class="row full hint"><input type="checkbox" id="o_active" style="min-height:0"'+(o.active ? ' checked' : '')+'>使う（閉鎖したときは、チェックを外します。記録は残ります）</label></div>' +
-      '<h4>拠点（場所）</h4><div class="form"><label class="f full">拠点<select id="o_base_id"><option value="">＋ 新しい拠点を作る</option>'+S.org.bases.map(b => '<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select></label>' +
+      '<h4>拠点（場所）</h4><div class="form"><label class="f full">拠点<select id="o_base_id"><option value="">＋ 新しい拠点を作る</option>'+S.org.bases.map(b => '<option value="'+b.id+'">'+esc([b.code, b.name].filter(Boolean).join(' '))+'</option>').join('')+'</select></label>' +
       inp('b_name','拠点の名前') + '<label class="f">法人<select id="o_b_corp"><option value="">なし（本部など）</option>'+S.org.corps.map(c => '<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></label>' + inp('b_area','地域') + inp('b_zip','郵便番号') + inp('b_address','住所','',1) + '<div class="full hint" id="oBaseNote"></div></div>';
     $('o_base_id').value = o.base_id || ''; $('o_base_id').onchange = fillBase; fillBase(); $('oModal').hidden = false; $('o_name').focus();
   }
